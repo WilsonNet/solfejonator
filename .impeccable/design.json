@@ -187,7 +187,7 @@
       "sun": {
         "role": "tertiary",
         "displayName": "Turn Sun",
-        "canonical": "#f1f8cc",
+        "canonical": "#ecf5cd",
         "tonalRamp": [
           "oklch(15% 0.020 115)",
           "oklch(26% 0.035 115)",
@@ -202,7 +202,7 @@
       "dusk": {
         "role": "tertiary",
         "displayName": "Dusk",
-        "canonical": "#d3e4ea",
+        "canonical": "#daebdc",
         "tonalRamp": [
           "oklch(15% 0.007 221)",
           "oklch(26% 0.012 221)",

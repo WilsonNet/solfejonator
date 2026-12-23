@@ -145,10 +145,10 @@ test "a sung level ends in a review, with nothing about pitch before it"
   wait 4
   expect-text "Listen"
   raw {"cmd":"skip"}
-  wait 4
+  wait 40
   expect-text "Hear it inside"
   raw {"cmd":"skip"}
-  wait 4
+  wait 40
   expect-text "Your turn"
   expect-no-text "cents"
   raw {"cmd":"sing","cents":"-30","wrong":"2"}

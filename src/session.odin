@@ -94,6 +94,7 @@ Session :: struct {
 	drilling:  bool, // a missed note is practised alone
 	drill:     Round,
 	drill_name: string,
+	drill_step: int,
 	attempt:   Attempt, // the take in Check
 	fails:     int, // in this round
 	silent:    int, // takes in a row without a sound
@@ -109,6 +110,8 @@ session_open :: proc(s: ^State, level: ^Level) {
 
 session_close :: proc(s: ^State) {
 	r := &s.run
+	chart_anim_free(&s.take_birds)
+	s.word, s.line, s.ground = {}, {}, {}
 	if r.worker != nil {
 		thread.join(r.worker)
 		thread.destroy(r.worker)
@@ -669,7 +672,9 @@ drill_start :: proc(s: ^State, q: ^Round, i: int) {
 	d.semis[0] = q.want[i]
 	round_targets(d)
 	// Its name as it stood in the melody: Te going down, Li going up
-	r.drill_name = strings.clone(birds_of(q.want, nil, naming(&s.settings))[i].name)
+	was := birds_of(q.want, nil, naming(&s.settings))[i]
+	r.drill_name = strings.clone(was.name)
+	r.drill_step = was.step
 	r.drilling = true
 }
 

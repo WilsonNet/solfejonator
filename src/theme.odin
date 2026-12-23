@@ -15,8 +15,8 @@ MUTED   := hex(0x486353)
 YELLOW  := hex(0xf4c430) // the one thing to press
 BLUE    := hex(0x0b6c98) // where you are
 PAPER   := hex(0xf8fcf0)
-DUSK    := hex(0xd3e4ea) // the pause to hear it inside
-SUN     := hex(0xf1f8cc) // your turn
+DUSK    := hex(0xdaebdc) // the pause to hear it inside
+SUN     := hex(0xecf5cd) // your turn
 BRICK   := hex(0xa5341a)
 
 Plumage :: struct {

@@ -14,8 +14,8 @@ colors:
   action-hi: "#ffd65a"
   here: "#0b6c98"
   brick: "#a5341a"
-  sun: "#f1f8cc"
-  dusk: "#d3e4ea"
+  sun: "#ecf5cd"
+  dusk: "#daebdc"
   twig: "#6b4a2b"
   robin-do: "#e8622a"
   robin-do-wing: "#ad3f13"
@@ -192,8 +192,8 @@ A leafy green field with dark hedge ink, one yellow, one blue, and seven bird co
 - **Kingfisher Blue** (`here`, #0b6c98): the selected row in a list, a field in focus, a step at work, and the line that announces a new best.
 
 ### Tertiary
-- **Turn Sun** (`sun`, #f1f8cc): a light, sunlit leaf green, the full window ground while the learner sings, in levels, songs and free singing.
-- **Dusk** (`dusk`, #d3e4ea): the full window ground during the pause to hear the note inside.
+- **Turn Sun** (`sun`, #ecf5cd): a light, sunlit leaf green, the full window ground while the learner sings, in levels, songs and free singing.
+- **Dusk** (`dusk`, #daebdc): the full window ground during the pause to hear the note inside.
 - **Brick** (`brick`, #a5341a): a song build that failed. It is not used for sung notes.
 
 ### Plumage
@@ -329,7 +329,9 @@ One component, `chart`, draws every pitch picture.
 The result comes first as a headline, with the level or song name under it, then the advice, then a row for each note: dot, syllable, count in tune, and what happened in plain words, such as "steady", "a touch low" or "twice as Ti". The review never shows cents. Rows run from high to low, like the chart. On the chart, a full bird stands where the voice landed, a pale bird (30% plumage mixed into the ground) stands where the note belongs, and a 3px line in the wing colour at 55% shows the voice itself. A sung note within 25 cents has no pale bird. A key under the chart names the drawings: "where it belongs", "where you sang", "your voice"; a naming exercise says "your answer" and has no voice line.
 
 ### Take
-The phase words, large at the bottom left, say what to do. During "Your turn" a small dot beside them is hollow while waiting and filled when the microphone hears a voice. That dot is the only reaction while the learner sings. After a take with a missed note, a dark tag beside the round ("Only Fa") and one sentence beside the phase word say what comes back; the chart then holds that one bird.
+The hint sits in the middle of the screen, under the birds, and never moves during a level: the phase word, and one sentence below it. Birds are above it, buttons below it. The only reaction while the learner sings is that sentence, which changes once from "Waiting for your voice" to "The microphone hears you" and then stays. After a missed note it says what comes back, such as "Fa was too high. Only this note now."
+
+**Nothing jumps.** A level changes phase every few seconds, so every change is a slow one. The ground morphs over about a second between colours close in brightness. Hint texts cross over. Birds that stay glide to their new place; the others fade. Buttons keep their place and turn pale when they have no use. "Keep things still" in Options also keeps the ground one colour and stops the gliding.
 
 ## Do's and Don'ts
 

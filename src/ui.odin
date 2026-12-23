@@ -43,6 +43,7 @@ frame :: proc(a: ^app.App) {
 	now := a.ctx.time
 	dt := s.last_time > 0 ? clamp(now - s.last_time, 0, 0.25) : 0
 	s.last_time = now
+	s.dt = f32(min(dt, 0.05))
 	s.typing = false
 	audio_tick(&s.audio, dt)
 	s.audio.volume = s.settings.volume
@@ -330,17 +331,24 @@ PHASE_WORDS := [Phase]string {
 take_screen :: proc(a: ^app.App) {
 	r := &s.run
 	q := session_round(r)
-	ground := r.phase == .Think ? DUSK : r.phase == .Sing ? SUN : GROUND
+	if s.shown_phase != r.phase {
+		s.shown_phase = r.phase
+		s.phase_at = a.ctx.time
+		if r.phase == .Sing {
+			s.heard = false
+		}
+	}
+	// Checking a take is mostly a blink: then the turn stays on screen until something follows
+	phase := r.phase
+	brief := phase == .Check && a.ctx.time - s.phase_at < 0.6
+	ground := ground_to(phase == .Think ? DUSK : phase == .Sing || brief ? SUN : GROUND)
+	tell := q.kind == .Tell
 	if ui.div("flex h-full w-full flex-col") {
 		ui.style().bg = ground
 		if ui.div("flex shrink-0 items-center gap-5 px-8 pt-6") {
 			ui.text(r.level.title, "text-2xl font-black tracking-tight text-hedge")
 			if len(r.rounds) > 1 {
 				ui.text(fmt.tprintf("Round %d of %d", r.at + 1, len(r.rounds)), "text-lg font-bold tabular-nums text-muted")
-			}
-			if r.drilling {
-				// In a naming round the name is the answer
-				ui.text(q.kind == .Tell ? "One note at a time" : q.kind == .Match || q.kind == .Hold ? "Once more" : fmt.tprintf("Only %s", r.drill_name), "rounded-lg bg-hedge px-3 py-1.5 text-lg font-extrabold text-paper")
 			}
 			ui.el("flex-1")
 			if ui.button("Leave", QUIET) {
@@ -365,97 +373,135 @@ take_screen :: proc(a: ^app.App) {
 			}
 			return
 		}
-		kind := q.kind
-		names := kind == .Echo || kind == .Names || kind == .Tune
-		if names {
-			birds := birds_of(q.semis, q.beats, level_naming())
-			if r.drilling {
-				birds[0].name = r.drill_name
-			}
-			now := audio_now(&s.audio)
-			for &b, i in birds {
-				switch s.settings.show_names {
-				case .All:
-				case .First: b.name = i == 0 ? b.name : ""
-				case .None:  b.name = ""
-				}
-				// While it plays, the bird that sounds opens its beak. Never while the learner sings.
-				if (r.phase == .Listen || r.phase == .Echo) && r.level.kind != .Comfort {
-					t0, t1 := round_note_time(q, i, r.ends - (r.phase == .Echo ? 0.5 : 0))
-					b.singing = now >= t0 && now < t1 && (r.phase == .Echo || kind != .Names)
-				}
-			}
-			chart("min-h-0 w-full flex-1", {birds = birds, home = q.home, lo = q.home, hi = q.home + 5, home_name = home_word(q), ground = ground})
-		} else if kind == .Home {
-			// Only the way home: the pattern itself is for the ear
-			show := []int{q.want[0]}
-			chart("min-h-0 w-full flex-1", {birds = birds_of(show, nil, level_naming()), home = q.home, lo = q.home - 2, hi = q.home + 7, ground = ground})
-		} else if kind == .Tell {
-			tell_board(q)
-		} else {
-			if ui.div("flex min-h-0 flex-1 flex-col items-center justify-center px-8") {
-				ui.canvas("h-56 w-80", proc(ctx: ^ui.Context, r: ui.Rect, data: rawptr) {
-					y := r.y + r.h * 0.78
-					pts: [17][2]f32
-					for &p, i in pts {
-						u := f32(i) / 16
-						p = {r.x + r.w * u, y + 30 * u * (1 - u)}
-					}
-					ui.draw_polyline(ctx, pts[:], HEDGE, 3)
-					draw_bird(ctx, {r.x + r.w / 2, y + 7}, 58, PLUMAGE[4], (cast(^bool)data)^)
-				}, new_clone(r.phase == .Listen && kind != .Comfort, context.temp_allocator))
-				ui.text(kind == .Comfort ? "Any note that feels easy, on “ah”" : kind == .Hold ? "One long “ah”, soft and even" : "The same note, on “ah”", "mt-3 text-2xl font-bold text-hedge")
-			}
+		// Birds above, the hint in the middle, buttons below. None of them moves during a level.
+		high := a.ctx.viewport.y
+		board := max(high * 0.43, 290)
+		if tell {
+			board = min(board, high - 370)
 		}
-		// What to do now
-		if ui.div("flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 px-8 pb-8 pt-3") {
-			ui.text(PHASE_WORDS[r.phase], "text-[44px] font-black leading-none tracking-tight text-hedge")
-			if r.phase == .Sing {
-				hears := mic_hears(&s.audio.mic)
-				if ui.div("flex items-center gap-2") {
-					ui.el(ui.cx("size-3.5 rounded-full", hears ? "bg-hedge" : "border-2 border-hedge"))
-					ui.text(hears ? "The microphone hears you" : "Waiting for your voice", "text-lg font-bold text-hedge")
-				}
-			}
-			if r.message != "" && r.phase != .Sing && r.phase != .Check && r.phase != .Echo {
-				ui.text(r.message, "min-w-0 text-xl font-bold text-hedge")
-			}
-			ui.el("flex-1")
+		if ui.div("flex w-full shrink-0 flex-col") {
+			ui.style().height = ui.px(board)
+			take_board(q, ground)
+		}
+		take_hint(phase, brief)
+		if tell {
+			tell_answers(q)
+		}
+		ui.el("min-h-0 flex-1")
+		if ui.div("flex shrink-0 items-center gap-3 px-8 pb-7") {
 			if can_move_on(r) {
 				if ui.button("Move on", QUIET) {
 					session_move_on(s)
 					return
 				}
 			}
-			if r.phase == .Ready {
-				if ui.button("Go on", MAIN) {
-					session_resume(s)
-				}
-			}
-			if r.phase == .Answer {
-				if ui.button("Hear it again", QUIET) {
+			ui.el("flex-1")
+			// The same buttons in the same place all the time; the ones without a use now are pale
+			STEADY :: " transition-opacity duration-500"
+			again := phase == .Listen || phase == .Think || phase == .Sing || phase == .Answer
+			if ui.button("Hear it again", QUIET + STEADY, again ? {} : {.Disabled}) && again {
+				if phase == .Answer {
 					audio_hush(&s.audio)
 					t := audio_now(&s.audio) + 0.15
 					audio_note(&s.audio, s.settings.instrument, q.do_midi + q.home, t, 0.8)
 					play_pattern(s, q, t + 1)
-				}
-				if len(q.chosen) > 0 && ui.button("Undo", QUIET) {
-					session_unanswer(s)
-				}
-			}
-			if r.phase == .Listen || r.phase == .Think || r.phase == .Sing {
-				if ui.button(r.drilling ? "Hear it again" : "Start this round again", QUIET) {
+				} else {
 					round_play(s)
 				}
 			}
-			if r.phase == .Sing {
-				if ui.button("Done", MAIN) {
+			if tell {
+				some := phase == .Answer && len(q.chosen) > 0
+				if ui.button("Undo", QUIET + STEADY, some ? {} : {.Disabled}) && some {
+					session_unanswer(s)
+				}
+			} else if phase == .Ready {
+				if ui.button("Go on", MAIN) {
+					session_resume(s)
+				}
+			} else {
+				if ui.button("Done", MAIN + STEADY, phase == .Sing ? {} : {.Disabled}) && phase == .Sing {
 					sing_done(s)
 				}
 			}
 		}
 	}
-	_ = a
+}
+
+// Two lines that never move: what to do, and why
+take_hint :: proc(phase: Phase, brief: bool) {
+	r := &s.run
+	q := session_round(r)
+	word := PHASE_WORDS[brief ? .Sing : phase]
+	line := ""
+	#partial switch phase {
+	case .Listen, .Think, .Ready, .Answer:
+		line = r.message
+		if line == "" && (q.kind == .Match || q.kind == .Hold || q.kind == .Comfort) {
+			line = plain_task(q.kind)
+		}
+	case .Sing:
+		// Once heard, heard: a light that follows the voice would blink with every breath
+		s.heard ||= mic_hears(&s.audio.mic)
+		line = s.heard ? "The microphone hears you" : q.kind == .Match || q.kind == .Hold || q.kind == .Comfort ? plain_task(q.kind) : "Waiting for your voice"
+	case .Check:
+		line = brief ? string(s.line.now[:s.line.now_n]) : ""
+	}
+	if ui.div("flex h-[104px] w-full shrink-0 flex-col items-center justify-center gap-2.5 px-8") {
+		fader(&s.word, word, "h-12 text-center text-[44px] font-black leading-none tracking-tight text-hedge")
+		fader(&s.line, line, "h-8 truncate text-center text-xl font-bold leading-8 text-hedge")
+	}
+}
+
+plain_task :: proc(kind: Level_Kind) -> string {
+	return kind == .Comfort ? "Any note that feels easy, on “ah”" : kind == .Hold ? "One long “ah”, soft and even" : "The same note, on “ah”"
+}
+
+take_board :: proc(q: ^Round, ground: ui.Color) {
+	r := &s.run
+	kind := q.kind
+	s.take_birds.glide = true
+	if kind == .Echo || kind == .Names || kind == .Tune {
+		birds := birds_of(q.semis, q.beats, level_naming())
+		if r.drilling {
+			// The feathers it wore in the melody
+			birds[0].name = r.drill_name
+			birds[0].step = r.drill_step
+		}
+		now := audio_now(&s.audio)
+		for &b, i in birds {
+			switch s.settings.show_names {
+			case .All:
+			case .First: b.name = i == 0 ? b.name : ""
+			case .None:  b.name = ""
+			}
+			// While it plays, the bird that sounds opens its beak. Never while the learner sings.
+			if r.phase == .Listen || r.phase == .Echo {
+				t0, t1 := round_note_time(q, i, r.ends - (r.phase == .Echo ? 0.5 : 0))
+				b.singing = now >= t0 && now < t1 && (r.phase == .Echo || kind != .Names)
+			}
+		}
+		chart("min-h-0 w-full flex-1", {birds = birds, home = q.home, lo = q.home, hi = q.home + 5, home_name = home_word(q), ground = ground, live = &s.take_birds})
+	} else if kind == .Home {
+		// Only the way home: the pattern itself is for the ear
+		show := []int{q.want[0]}
+		chart("min-h-0 w-full flex-1", {birds = birds_of(show, nil, level_naming()), home = q.home, lo = q.home - 2, hi = q.home + 7, ground = ground, live = &s.take_birds})
+	} else if kind == .Tell {
+		tell_board(q)
+	} else {
+		s.beak = ease(s.beak, r.phase == .Listen && kind != .Comfort ? 1 : 0, 6)
+		if ui.div("flex min-h-0 flex-1 flex-col items-center justify-end") {
+			ui.canvas("h-56 w-80", proc(ctx: ^ui.Context, r: ui.Rect, data: rawptr) {
+				y := r.y + r.h * 0.78
+				pts: [17][2]f32
+				for &p, i in pts {
+					u := f32(i) / 16
+					p = {r.x + r.w * u, y + 30 * u * (1 - u)}
+				}
+				ui.draw_polyline(ctx, pts[:], HEDGE, 3)
+				draw_bird(ctx, {r.x + r.w / 2, y + 7}, 58, PLUMAGE[4], s.beak)
+			})
+		}
+	}
 }
 
 home_word :: proc(q: ^Round) -> string {
@@ -504,12 +550,8 @@ tell_tones :: proc(q: ^Round) -> []int {
 tell_board :: proc(q: ^Round) {
 	tones := tell_tones(q)
 	n := level_naming()
-	names := make([]string, len(q.chosen), context.temp_allocator)
-	for c, i in q.chosen {
-		names[i] = birds_of(q.chosen[i:i + 1], nil, n)[0].name
-	}
 	if ui.div("relative min-h-0 w-full flex-1") {
-		chart("absolute inset-0", {birds = birds_of(tones, nil, n), ladder = true, home = q.home, lo = q.home, hi = q.home + 7})
+		chart("absolute inset-0", {birds = birds_of(tones, nil, n), ladder = true, home = q.home, lo = q.home, hi = q.home + 7, ground = s.ground})
 		// One column to press per bird; the padding is the chart's own
 		if ui.div("absolute inset-0 flex pl-[52px] pr-[26px]") {
 			for t, i in tones {
@@ -522,7 +564,15 @@ tell_board :: proc(q: ^Round) {
 			}
 		}
 	}
-	queue("h-32 w-full shrink-0", {names = names, semis = q.chosen[:], count = len(q.want)})
+}
+
+tell_answers :: proc(q: ^Round) {
+	n := level_naming()
+	names := make([]string, len(q.chosen), context.temp_allocator)
+	for c, i in q.chosen {
+		names[i] = birds_of(q.chosen[i:i + 1], nil, n)[0].name
+	}
+	queue("h-28 w-full shrink-0", {names = names, semis = q.chosen[:], count = len(q.want)})
 }
 
 // Octave in words, for lists where height cannot show it
@@ -754,7 +804,7 @@ key_draw :: proc(ctx: ^ui.Context, r: ui.Rect, sung: bool) {
 	}
 	p := PLUMAGE[0]
 	pale := GROUND + (p.body - GROUND) * 0.3
-	draw_bird(ctx, {x + 12, y + 2}, 11, {pale, pale}, false, true)
+	draw_bird(ctx, {x + 12, y + 2}, 11, {pale, pale}, 0, true)
 	x += 32
 	word(ctx, &x, y, "where it belongs")
 	draw_bird(ctx, {x + 12, y + 2}, 11, p)

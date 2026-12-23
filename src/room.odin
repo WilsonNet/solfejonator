@@ -77,6 +77,7 @@ room_close :: proc(s: ^State) {
 	sync.lock(&s.audio.mutex)
 	song_player_close(&s.audio.song)
 	sync.unlock(&s.audio.mutex)
+	chart_anim_free(&s.room_birds)
 	delete(s.room.phrases)
 	song_free(&s.room.song)
 	s.room = {}

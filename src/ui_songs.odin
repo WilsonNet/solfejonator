@@ -200,7 +200,8 @@ room_screen :: proc(a: ^app.App) {
 	sync.unlock(&s.audio.mutex)
 	notes := r.song.melody.notes
 	if ui.div("flex h-full w-full flex-col") {
-		ui.style().bg = r.taking ? SUN : GROUND
+		ground := ground_to(r.taking ? SUN : GROUND)
+		ui.style().bg = ground
 		if ui.div("flex shrink-0 flex-wrap items-center gap-4 px-8 pt-6") {
 			if ui.div("min-w-0 flex-1") {
 				ui.text(r.song.info.title, "truncate text-2xl font-black leading-tight tracking-tight text-hedge")
@@ -240,7 +241,7 @@ room_screen :: proc(a: ^app.App) {
 				birds[i] = b
 				at += w
 			}
-			chart("min-h-0 w-full flex-1", {birds = birds, home = r.song.key.minor ? -3 : 0, lo = birds[0].semis, hi = birds[0].semis + 5, home_name = note_name(r.song.key.tonic + 60, r.song.key, naming(&s.settings)), ground = r.taking ? SUN : GROUND})
+			chart("min-h-0 w-full flex-1", {birds = birds, home = r.song.key.minor ? -3 : 0, lo = birds[0].semis, hi = birds[0].semis + 5, home_name = note_name(r.song.key.tonic + 60, r.song.key, naming(&s.settings)), ground = ground, live = &s.room_birds})
 			ui.text(ph.text, "mx-auto min-h-9 max-w-4xl shrink-0 px-8 text-center text-2xl font-extrabold text-hedge")
 		}
 		// Where we are
@@ -364,7 +365,7 @@ free_screen :: proc(a: ^app.App) {
 	n := level_naming()
 	if ui.div("flex h-full min-w-0 flex-1 flex-col") {
 		if f.taking {
-			ui.style().bg = SUN
+			ui.style().bg = ground_to(SUN)
 		}
 		if ui.div("shrink-0 px-7 pt-8 lg:px-11") {
 			ui.text("Sing freely", "text-[40px] font-black leading-tight tracking-tight text-hedge")

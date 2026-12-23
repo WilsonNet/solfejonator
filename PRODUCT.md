@@ -67,5 +67,6 @@ It trains the ear, so it keeps the eyes out of it. While the learner sings, noth
 
 - Everything works from the keyboard, with visible focus.
 - Syllables are always told apart by name and position, never by colour alone.
+- No flashes or sudden changes of the whole screen, with or without the reduced motion option.
 - Reduced motion is an option.
 - Any voice range works: exercises move to the learner's range.

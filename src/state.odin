@@ -30,6 +30,14 @@ State :: struct {
 	notice_at: f64,
 	keys_open: bool,
 	last_time: f64,
+	dt:        f32, // seconds since the last frame, for motion
+	ground:    [4]f32,
+	take_birds, room_birds: Chart_Anim,
+	word, line: Fader, // the hint in the middle of a level
+	shown_phase: Phase,
+	phase_at:  f64,
+	heard:     bool, // a voice came through in this turn
+	beak:      f32,
 }
 
 s:   ^State
