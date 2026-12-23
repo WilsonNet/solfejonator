@@ -426,7 +426,7 @@ free_screen :: proc(a: ^app.App) {
 				}
 				if len(f.take) > 0 && ui.button("Hear yourself", QUIET) {
 					q := Round{take = f.take}
-					report_play(s, &q, true)
+					report_play(s, &q, .Yourself)
 				}
 			}
 		}
@@ -472,6 +472,12 @@ options_screen :: proc(a: ^app.App) {
 				if k := choice({"Rest on La", "Rest on Do"}, int(o.minor)); k >= 0 {
 					o.minor = Minor_Mode(k)
 				}
+			}
+		}
+		if ui.div(ROW) {
+			row("Mistakes", o.review_only ? "The level runs through. The review shows what slipped." : "A missed note comes back alone until it is right. Then the melody starts over.")
+			if k := choice({"Correct right away", "Only in the review"}, o.review_only ? 1 : 0); k >= 0 {
+				o.review_only = k == 1
 			}
 		}
 		if ui.div(ROW) {
@@ -547,7 +553,7 @@ options_screen :: proc(a: ^app.App) {
 			switch_box(&o.reduce_motion, "Keep things still")
 		}
 	}
-	if o.do_mode != old.do_mode || o.minor != old.minor || o.spelling != old.spelling || o.show_names != old.show_names || o.instrument != old.instrument || o.volume != old.volume || o.slower != old.slower || o.drone != old.drone || o.pulse != old.pulse || o.reduce_motion != old.reduce_motion || o.voice_note != old.voice_note || o.microphone != old.microphone {
+	if o.do_mode != old.do_mode || o.review_only != old.review_only || o.minor != old.minor || o.spelling != old.spelling || o.show_names != old.show_names || o.instrument != old.instrument || o.volume != old.volume || o.slower != old.slower || o.drone != old.drone || o.pulse != old.pulse || o.reduce_motion != old.reduce_motion || o.voice_note != old.voice_note || o.microphone != old.microphone {
 		settings_save(o)
 	}
 	_ = a

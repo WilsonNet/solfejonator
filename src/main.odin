@@ -59,8 +59,9 @@ key :: proc(sc: sdl.Scancode, mods: sdl.Keymod, again: bool) -> bool {
 			}
 		case .LEFT:  review_go(-1)
 		case .RIGHT: review_go(1)
-		case .H:     if !r.report.silent && len(q.semis) > 0 do report_play(s, q, false)
-		case .Y:     if len(q.take) > 0 do report_play(s, q, true)
+		case .H:     if !r.report.silent && len(q.semis) > 0 do report_play(s, q, .Melody)
+		case .Y:     if len(q.take) > 0 do report_play(s, q, .Yourself)
+		case .B:     if len(q.take) > 0 do report_play(s, q, .Both)
 		case .R:     if r.level != &SONG_LEVEL do level_open(r.level)
 		case .SPACE, .RETURN:
 			if on_control || again {
@@ -68,7 +69,7 @@ key :: proc(sc: sdl.Scancode, mods: sdl.Keymod, again: bool) -> bool {
 			}
 			if r.level == &SONG_LEVEL {
 				session_close(s)
-			} else if r.report.share >= PASS && !r.report.silent {
+			} else if session_passed(r) {
 				report_next()
 			} else {
 				level_open(r.level)
@@ -88,7 +89,9 @@ key :: proc(sc: sdl.Scancode, mods: sdl.Keymod, again: bool) -> bool {
 			if r.phase == .Sing {
 				sing_done(s)
 			}
+			session_resume(s)
 		case .BACKSPACE: session_unanswer(s)
+		case .N:         session_move_on(s)
 		case ._1 ..= ._9:
 			q := session_round(r)
 			if q.kind != .Tell {
@@ -195,7 +198,7 @@ on_command :: proc(a: ^app.App, cmd: string, args: map[string]string) -> string 
 			level_open(l)
 		}
 	case "phase":
-		return fmt.tprintf(`{{"ok":true,"phase":"%v","round":%d,"rounds":%d,"in_tune":%d,"asked":%d}}`, s.run.phase, s.run.at, len(s.run.rounds), s.run.report.in_tune, s.run.report.asked)
+		return fmt.tprintf(`{{"ok":true,"phase":"%v","round":%d,"rounds":%d,"in_tune":%d,"asked":%d,"drill":%t,"fails":%d,"cleared":%t}}`, s.run.phase, s.run.at, len(s.run.rounds), s.run.report.in_tune, s.run.report.asked, s.run.drilling, s.run.fails, s.run.cleared)
 	case "skip":
 		// Straight to the learner's turn
 		if s.run.phase == .Listen || s.run.phase == .Think || s.run.phase == .Echo {
@@ -210,6 +213,11 @@ on_command :: proc(a: ^app.App, cmd: string, args: map[string]string) -> string 
 		notes := make([]Target, max(len(q.targets), 1), context.temp_allocator)
 		notes[0] = {0, 3, 57}
 		copy(notes, q.targets)
+		if args["silent"] == "yes" {
+			mic_fake(&s.audio.mic, make([]f32, RATE, context.temp_allocator))
+			sing_done(s)
+			return `{"ok":true}`
+		}
 		off := make([]f32, len(notes), context.temp_allocator)
 		for &n, i in notes {
 			n.t += 0.25

@@ -22,11 +22,11 @@ Solfejonator teaches people to hear and sing the degrees of the scale: first in 
 
 ## Positioning
 
-It trains the ear, so it keeps the eyes out of it. While the learner sings, nothing on screen says whether the pitch is right. The review comes after the take.
+It trains the ear, so it keeps the eyes out of it. While the learner sings, nothing on screen says whether the pitch is right. Correction comes after the take, by ear.
 
 ## Operating Context
 
-- Listen, sing, then review. The microphone records during the take; the analysis is shown when the take ends.
+- Listen, sing, correct, then review. The microphone records during the take; it is analysed when the take ends.
 - Songs are quiet, melodic and voice-led, Simon & Garfunkel being the user's own example.
 - Headphones are the normal setup: backing music that leaks into the microphone spoils the review.
 - Offline by default. Only building a song from a link, or looking up lyrics, uses the internet.
@@ -34,6 +34,7 @@ It trains the ear, so it keeps the eyes out of it. While the learner sings, noth
 ## Capabilities and Constraints
 
 - **No live pitch feedback.** Confirmed by the user: learners would follow their eyes rather than their ears. The screen may show that the microphone hears something, never whether it is right.
+- **Mistakes are corrected on the spot.** Asked for by the user: the first missed note comes back alone until it is right, then the melody starts again from its first note, until all of it is right in one go. After three misses in a round the learner may move on. An option leaves mistakes to the review.
 - **Training levels** that start at matching one note and build up the major scale.
 - **Songs with the voice removed**, as in the sibling app VikingForge. The original voice can be brought back as a guide.
 - **Note detection on the vocal**: the lead voice of a song becomes a melody with syllables, and the learner's own voice is measured against it.

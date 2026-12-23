@@ -9,8 +9,10 @@ import "core:thread"
 
 // ---------------------------------------------------------------------------
 // One visit to a level: listen, picture it, sing; round after round; then the review.
-// Nothing about the learner's pitch is worked out before the last round is over, so there is
-// nothing the screen could give away.
+//
+// A round is over when all its notes were right in one go. After each take the first missed note
+// is practised alone until it is right, then the round starts again from its first note. Nothing
+// is worked out while the learner sings, so there is nothing the screen could give away.
 // ---------------------------------------------------------------------------
 
 Phase :: enum u8 {
@@ -21,6 +23,7 @@ Phase :: enum u8 {
 	Sing,
 	Answer,  // Tell: pick the names
 	Echo,    // the answer sounds, after the learner was done
+	Check,   // one take is being listened to
 	Working,
 	Report,
 }
@@ -38,6 +41,17 @@ Round :: struct {
 	track:   Pitch_Track,
 	grade:   Grade,
 	chosen:  [dynamic]int, // Tell: distances picked
+	first:   []int, // Tell: what was picked on the first try. The review shows first tries
+	tries:   int,
+	open:    bool, // left before it was right
+}
+
+FAILS_TO_LEAVE :: 3 // misses in a round before "Move on" is offered
+
+Attempt :: struct {
+	take:  []f32,
+	track: Pitch_Track,
+	grade: Grade,
 }
 
 Tone_Line :: struct {
@@ -56,6 +70,7 @@ Report :: struct {
 	silent:   bool, // the microphone picked up nothing
 	lines:    [dynamic]Tone_Line,
 	headline: string,
+	after:    string, // what the corrections came to
 	advice:   string,
 	voice:    f32, // Comfort: the note found
 	repeat:   string, // the level worth doing next, "" = go on
@@ -75,6 +90,14 @@ Session :: struct {
 	worked:    bool, // set by the worker
 	mic_error: bool,
 	fresh_best: bool,
+	cleared:   bool, // every round was right in the end
+	drilling:  bool, // a missed note is practised alone
+	drill:     Round,
+	drill_name: string,
+	attempt:   Attempt, // the take in Check
+	fails:     int, // in this round
+	silent:    int, // takes in a row without a sound
+	message:   string, // what the last take needs, in a few words
 }
 
 session_open :: proc(s: ^State, level: ^Level) {
@@ -93,6 +116,9 @@ session_close :: proc(s: ^State) {
 	audio_drop_takes(&s.audio)
 	audio_hush(&s.audio)
 	mic_close(&s.audio.mic)
+	attempt_free(&r.attempt)
+	drill_end(r)
+	delete(r.message)
 	rounds_free(r.rounds)
 	report_free(&r.report)
 	r^ = {}
@@ -101,16 +127,47 @@ session_close :: proc(s: ^State) {
 @(private = "file")
 rounds_free :: proc(rounds: []Round) {
 	for &q in rounds {
-		delete(q.semis)
-		delete(q.beats)
-		delete(q.targets)
-		delete(q.want)
-		delete(q.take)
-		delete(q.chosen)
-		pitch_track_destroy(&q.track)
-		grade_destroy(&q.grade)
+		round_free(&q)
 	}
 	delete(rounds)
+}
+
+@(private = "file")
+round_free :: proc(q: ^Round) {
+	delete(q.semis)
+	delete(q.beats)
+	delete(q.targets)
+	delete(q.want)
+	delete(q.take)
+	delete(q.chosen)
+	delete(q.first)
+	pitch_track_destroy(&q.track)
+	grade_destroy(&q.grade)
+	q^ = {}
+}
+
+@(private = "file")
+attempt_free :: proc(a: ^Attempt) {
+	delete(a.take)
+	pitch_track_destroy(&a.track)
+	grade_destroy(&a.grade)
+	a^ = {}
+}
+
+@(private = "file")
+drill_end :: proc(r: ^Session) {
+	if r.drilling {
+		round_free(&r.drill)
+		delete(r.drill_name)
+		r.drill_name = ""
+		r.drilling = false
+	}
+}
+
+@(private = "file")
+tell :: proc(r: ^Session, text: string) {
+	delete(r.message)
+	r.message = strings.clone(text)
 }
 
 @(private = "file")
@@ -120,6 +177,7 @@ report_free :: proc(p: ^Report) {
 	}
 	delete(p.lines)
 	delete(p.headline)
+	delete(p.after)
 	delete(p.advice)
 	p^ = {}
 }
@@ -333,6 +391,9 @@ tune_rounds :: proc(s: ^State, l: ^Level) -> []Round {
 }
 
 session_round :: proc(r: ^Session) -> ^Round {
+	if r.drilling {
+		return &r.drill
+	}
 	return len(r.rounds) > 0 ? &r.rounds[clamp(r.at, 0, len(r.rounds) - 1)] : nil
 }
 
@@ -365,6 +426,13 @@ round_play :: proc(s: ^State) {
 	t := audio_now(&s.audio) + 0.35
 	r.listen_at = t
 	r.phase = .Listen
+	if r.drilling {
+		// Home, then only the note that was missed
+		audio_note(&s.audio, inst, q.do_midi + q.home, t, 0.9)
+		t = play_pattern(s, q, t + 1.2)
+		r.ends = q.kind == .Tell ? t - 0.2 : t
+		return
+	}
 	mine := r.level.kind == .Mix ? q.kind : r.level.kind
 	#partial switch mine {
 	case .Comfort:
@@ -480,7 +548,18 @@ session_update :: proc(s: ^State) -> bool {
 		}
 	case .Echo:
 		if now >= r.ends {
-			round_next(s)
+			if q.kind == .Tell && corrects(s) {
+				check_answer(s)
+			} else {
+				round_next(s)
+			}
+		}
+	case .Check:
+		if sync.atomic_load(&r.worked) {
+			thread.join(r.worker)
+			thread.destroy(r.worker)
+			r.worker = nil
+			check_done(s)
 		}
 	case .Working:
 		if sync.atomic_load(&r.worked) {
@@ -499,22 +578,188 @@ session_update :: proc(s: ^State) -> bool {
 sing_done :: proc(s: ^State) {
 	r := &s.run
 	q := session_round(r)
-	delete(q.take)
-	q.take = mic_end(&s.audio.mic)
+	take := mic_end(&s.audio.mic)
 	audio_hush(&s.audio, 0.3)
-	if q.kind == .Names || q.kind == .Home {
-		// The answer comes to the ear, not to the eye
-		t := audio_now(&s.audio) + 0.5
-		if q.kind == .Home {
-			audio_note(&s.audio, s.settings.instrument, q.do_midi + q.want[0], t, 1.1)
-			r.ends = t + 1.5
-		} else {
-			r.ends = play_pattern(s, q, t) + 0.5
-		}
-		r.phase = .Echo
+	if corrects(s) {
+		attempt_free(&r.attempt)
+		r.attempt.take = take
+		r.phase = .Check
+		r.worked = false
+		r.worker = thread.create_and_start_with_poly_data(r, proc(r: ^Session) {
+			a := &r.attempt
+			a.track = pitch_track(a.take, RATE)
+			a.grade = grade_take(&a.track, session_round(r).targets, 0.7)
+			free_all(context.temp_allocator)
+			sync.atomic_store(&r.worked, true)
+		})
 		return
 	}
+	delete(q.take)
+	q.take = take
+	if !sound_answer(s, q) {
+		round_next(s)
+	}
+}
+
+// After Names and Home the answer comes to the ear, not to the eye
+@(private = "file")
+sound_answer :: proc(s: ^State, q: ^Round) -> bool {
+	if q.kind != .Names && q.kind != .Home {
+		return false
+	}
+	r := &s.run
+	t := audio_now(&s.audio) + 0.5
+	if q.kind == .Home {
+		audio_note(&s.audio, s.settings.instrument, q.do_midi + q.want[0], t, 1.1)
+		r.ends = t + 1.5
+	} else {
+		r.ends = play_pattern(s, q, t) + 0.5
+	}
+	r.phase = .Echo
+	return true
+}
+
+// Mistakes are corrected on the spot, except where no note is wrong
+corrects :: proc(s: ^State) -> bool {
+	return !s.settings.review_only && s.run.level.kind != .Comfort
+}
+
+// A take or an answer is in. Right: on. Wrong: the first missed note alone, until it is right,
+// then everything from the first note again.
+@(private = "file")
+judge_take :: proc(s: ^State, wrong: int, words: string) {
+	r := &s.run
+	q := &r.rounds[r.at]
+	if wrong < 0 {
+		if r.drilling {
+			// Practising the only note of a round is the round
+			whole := len(q.want) == 1 && q.kind != .Home && q.kind != .Tell
+			drill_end(r)
+			if !whole {
+				tell(r, "That is it. Now from the first note again.")
+				round_play(s)
+				return
+			}
+		}
+		tell(r, "")
+		r.fails = 0
+		if !sound_answer(s, q) {
+			round_next(s)
+		}
+		return
+	}
+	r.fails += 1
+	tell(r, words)
+	if !r.drilling {
+		drill_start(s, q, wrong)
+	}
+	round_play(s)
+}
+
+@(private = "file")
+drill_start :: proc(s: ^State, q: ^Round, i: int) {
+	r := &s.run
+	d := &r.drill
+	d^ = {}
+	d.kind = q.kind == .Tell ? .Tell : q.kind == .Hold || q.kind == .Match ? q.kind : .Echo
+	d.do_midi = q.do_midi
+	d.home = q.home
+	d.beat = max(q.beat, 1.4)
+	d.semis = make([]int, 1)
+	d.semis[0] = q.want[i]
+	round_targets(d)
+	// Its name as it stood in the melody: Te going down, Li going up
+	r.drill_name = strings.clone(birds_of(q.want, nil, naming(&s.settings))[i].name)
+	r.drilling = true
+}
+
+// Gives up on this round for now
+session_move_on :: proc(s: ^State) {
+	r := &s.run
+	if !can_move_on(r) {
+		return
+	}
+	audio_hush(&s.audio)
+	drill_end(r)
+	r.rounds[r.at].open = true
+	r.fails = 0
+	tell(r, "")
 	round_next(s)
+}
+
+can_move_on :: proc(r: ^Session) -> bool {
+	#partial switch r.phase {
+	case .Listen, .Think, .Sing, .Answer:
+		return r.fails >= FAILS_TO_LEAVE
+	}
+	return false
+}
+
+// The take has been listened to
+@(private = "file")
+check_done :: proc(s: ^State) {
+	r := &s.run
+	a := &r.attempt
+	q := session_round(r)
+	if a.grade.sung == 0 {
+		// Silence is no mistake
+		attempt_free(a)
+		r.silent += 1
+		if r.silent >= 2 {
+			tell(r, "No voice came through. Check the microphone in Options.")
+			r.phase = .Ready
+			return
+		}
+		tell(r, "I did not hear you. Once more.")
+		round_play(s)
+		return
+	}
+	r.silent = 0
+	wrong := -1
+	words := ""
+	n := naming(&s.settings)
+	names := birds_of(q.want, nil, n)
+	for x, i in a.grade.notes {
+		if x.verdict == .In_Tune {
+			continue
+		}
+		wrong = i
+		name := r.drilling ? r.drill_name : q.kind == .Match || q.kind == .Hold ? "It" : names[i].name
+		if x.verdict == .Missing {
+			words = fmt.tprintf("%s was missing. Only this note now.", name)
+		} else {
+			words = fmt.tprintf("%s was too %s. %s", name, x.cents < 0 ? "low" : "high", r.drilling || len(q.want) == 1 ? "Listen, and once more." : "Only this note now.")
+		}
+		break
+	}
+	if !r.drilling && q.tries == 0 {
+		// The review is about first tries
+		q.take, q.track, q.grade = a.take, a.track, a.grade
+		a^ = {}
+	} else {
+		attempt_free(a)
+	}
+	q.tries += 1
+	judge_take(s, wrong, words)
+}
+
+@(private = "file")
+check_answer :: proc(s: ^State) {
+	r := &s.run
+	q := session_round(r)
+	if !r.drilling && q.tries == 0 {
+		q.first = make([]int, len(q.chosen))
+		copy(q.first, q.chosen[:])
+	}
+	q.tries += 1
+	for w, i in q.want {
+		if q.chosen[i] != w {
+			words := r.drilling ? "Not that one. Listen again." : fmt.tprintf("Note %d was another one. Only this note now.", i + 1)
+			judge_take(s, i, words)
+			return
+		}
+	}
+	judge_take(s, -1, "")
 }
 
 // Tell: one more name. Goes on by itself when every note has one.
@@ -528,6 +773,11 @@ session_answer :: proc(s: ^State, semis: int) {
 	if len(q.chosen) == len(q.want) {
 		r.phase = .Echo
 		audio_hush(&s.audio)
+		if r.drilling && semis != q.want[0] {
+			// round_play sounds it again
+			r.ends = audio_now(&s.audio) + 0.2
+			return
+		}
 		t := play_pattern(s, q, audio_now(&s.audio) + 0.35)
 		if mod12(q.semis[len(q.semis) - 1]) != mod12(q.home) {
 			audio_note(&s.audio, s.settings.instrument, q.do_midi + q.home, t, 0.9)
@@ -558,12 +808,20 @@ round_next :: proc(s: ^State) {
 session_finish :: proc(s: ^State) {
 	r := &s.run
 	mic_close(&s.audio.mic)
+	r.cleared = r.level != &SONG_LEVEL && corrects(s)
+	for &q in r.rounds {
+		r.cleared &&= !q.open
+		if q.first != nil {
+			clear(&q.chosen)
+			append(&q.chosen, ..q.first)
+		}
+	}
 	r.phase = .Working
 	r.worked = false
 	r.worker = thread.create_and_start_with_poly_data(r, proc(r: ^Session) {
 		for &q in r.rounds {
-			if len(q.take) == 0 {
-				continue
+			if len(q.take) == 0 || q.tries > 0 {
+				continue // tries: listened to already
 			}
 			q.track = pitch_track(q.take, RATE)
 			q.grade = grade_take(&q.track, q.targets, 0.7, q.beat == 0)
@@ -588,6 +846,20 @@ report_first :: proc(r: ^Session) -> int {
 		}
 	}
 	return at
+}
+
+session_passed :: proc(r: ^Session) -> bool {
+	return !r.report.silent && (r.cleared || r.report.share >= PASS)
+}
+
+// Goes on after a pause for a silent microphone
+session_resume :: proc(s: ^State) {
+	r := &s.run
+	if r.phase == .Ready {
+		r.silent = 0
+		tell(r, "")
+		round_play(s)
+	}
 }
 
 round_right :: proc(q: ^Round) -> (n: int) {
@@ -692,12 +964,19 @@ report_make :: proc(s: ^State) {
 	if r.level != &SONG_LEVEL {
 		old := progress_of(&s.progress, r.level.id)
 		r.fresh_best = old != nil && p.share > old.best
-		progress_note(&s.progress, r.level.id, p.share)
+		progress_note(&s.progress, r.level.id, p.share, r.cleared)
 	}
 	progress_save(&s.progress)
 
 	verb := sang ? "in tune" : "right"
 	p.headline = p.in_tune == p.asked ? fmt.aprintf("All %d %s", p.asked, verb) : fmt.aprintf("%d of %d %s", p.in_tune, p.asked, verb)
+	if r.level != &SONG_LEVEL && corrects(s) && p.in_tune < p.asked {
+		open := 0
+		for q in r.rounds {
+			open += q.open ? 1 : 0
+		}
+		p.after = open == 0 ? strings.clone("That was your first try. After practising, you got every round right.") : fmt.aprintf("That was your first try. Rounds still open: %d of %d.", open, len(r.rounds))
+	}
 
 	// One thing to work on, the most useful first
 	weak := -1
@@ -729,7 +1008,7 @@ report_make :: proc(s: ^State) {
 		p.advice = fmt.aprintf("%s is the one to work on. It will come up more often from now on.", name_of(p.lines[weak].semis, naming))
 	case sang && p.wobble > 45:
 		p.advice = fmt.aprint("The notes are right but they shake. Sing them softer and longer, on one breath.")
-	case p.share >= PASS:
+	case p.share >= PASS || r.cleared:
 		p.advice = fmt.aprint("You can go on. Coming back to this one in a few days will make it stick.")
 	case:
 		p.advice = fmt.aprint("Take it once more, slowly. Listen to the whole pattern before you start to sing.")
@@ -755,15 +1034,33 @@ report_line :: proc(p: ^Report, semis: int) -> ^Tone_Line {
 }
 
 // Review: hear a round again as it was asked, or as it was sung
-report_play :: proc(s: ^State, q: ^Round, mine: bool) {
+Hear :: enum u8 {
+	Melody,
+	Yourself,
+	Both, // every note of the melody under the moment it was sung, in the singer's octave
+}
+
+report_play :: proc(s: ^State, q: ^Round, what: Hear) {
 	audio_hush(&s.audio)
 	t := audio_now(&s.audio) + 0.2
-	if mine {
+	if what != .Melody {
 		peak: f32 = 0.05
 		for v in q.take {
 			peak = max(peak, abs(v))
 		}
-		audio_take(&s.audio, q.take, t, min(0.7 / peak, 8))
+		audio_take(&s.audio, q.take, t, min((what == .Both ? 0.55 : 0.7) / peak, 8))
+		if what == .Both {
+			late: f32 // how far behind the last sung note was, for the ones left out
+			for n, i in q.targets {
+				from, long := n.t + late, n.d
+				if i < len(q.grade.notes) && q.grade.notes[i].verdict != .Missing {
+					x := q.grade.notes[i]
+					late = x.t0 - n.t
+					from, long = x.t0, x.t1 - x.t0
+				}
+				audio_note(&s.audio, s.settings.instrument, n.midi + q.grade.octave, t + f64(from), max(f64(long), 0.12), 0.45)
+			}
+		}
 		return
 	}
 	if q.kind == .Home {

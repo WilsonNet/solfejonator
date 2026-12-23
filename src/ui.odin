@@ -200,11 +200,11 @@ levels_screen :: proc(a: ^app.App) {
 			if ui.div(ui.cx("group -mx-4 flex shrink-0 items-center gap-3 rounded-xl px-4 py-3.5" + FOCUS, on ? "my-1 bg-here py-4" : "hover:bg-leaf"), {.Focusable}) {
 				rec := progress_of(&s.progress, l.id)
 				ui.text(l.title, ui.cx("min-w-0 flex-1 text-[21px] font-extrabold leading-tight", on ? "text-paper" : "text-hedge"))
-				if rec != nil && rec.best >= PASS {
+				if progress_done(&s.progress, l.id) {
 					ui.icon(IC.check, on ? "size-6 text-paper" : "size-6 text-hedge")
 				}
 				if on {
-					if ui.button(rec != nil && rec.best >= PASS ? "Again" : "Start", MAIN + FOCUS_DARK + " -my-1") {
+					if ui.button(progress_done(&s.progress, l.id) ? "Again" : "Start", MAIN + FOCUS_DARK + " -my-1") {
 						level_open(&l)
 					}
 				} else {
@@ -322,6 +322,7 @@ PHASE_WORDS := [Phase]string {
 	.Sing    = "Your turn",
 	.Answer  = "What was it?",
 	.Echo    = "This is how it sounds",
+	.Check   = "Listening back",
 	.Working = "Listening back to you",
 	.Report  = "",
 }
@@ -336,6 +337,10 @@ take_screen :: proc(a: ^app.App) {
 			ui.text(r.level.title, "text-2xl font-black tracking-tight text-hedge")
 			if len(r.rounds) > 1 {
 				ui.text(fmt.tprintf("Round %d of %d", r.at + 1, len(r.rounds)), "text-lg font-bold tabular-nums text-muted")
+			}
+			if r.drilling {
+				// In a naming round the name is the answer
+				ui.text(q.kind == .Tell ? "One note at a time" : q.kind == .Match || q.kind == .Hold ? "Once more" : fmt.tprintf("Only %s", r.drill_name), "rounded-lg bg-hedge px-3 py-1.5 text-lg font-extrabold text-paper")
 			}
 			ui.el("flex-1")
 			if ui.button("Leave", QUIET) {
@@ -364,6 +369,9 @@ take_screen :: proc(a: ^app.App) {
 		names := kind == .Echo || kind == .Names || kind == .Tune
 		if names {
 			birds := birds_of(q.semis, q.beats, level_naming())
+			if r.drilling {
+				birds[0].name = r.drill_name
+			}
 			now := audio_now(&s.audio)
 			for &b, i in birds {
 				switch s.settings.show_names {
@@ -409,7 +417,21 @@ take_screen :: proc(a: ^app.App) {
 					ui.text(hears ? "The microphone hears you" : "Waiting for your voice", "text-lg font-bold text-hedge")
 				}
 			}
+			if r.message != "" && r.phase != .Sing && r.phase != .Check && r.phase != .Echo {
+				ui.text(r.message, "min-w-0 text-xl font-bold text-hedge")
+			}
 			ui.el("flex-1")
+			if can_move_on(r) {
+				if ui.button("Move on", QUIET) {
+					session_move_on(s)
+					return
+				}
+			}
+			if r.phase == .Ready {
+				if ui.button("Go on", MAIN) {
+					session_resume(s)
+				}
+			}
 			if r.phase == .Answer {
 				if ui.button("Hear it again", QUIET) {
 					audio_hush(&s.audio)
@@ -422,7 +444,7 @@ take_screen :: proc(a: ^app.App) {
 				}
 			}
 			if r.phase == .Listen || r.phase == .Think || r.phase == .Sing {
-				if ui.button("Start this round again", QUIET) {
+				if ui.button(r.drilling ? "Hear it again" : "Start this round again", QUIET) {
 					round_play(s)
 				}
 			}
@@ -525,6 +547,9 @@ report_screen :: proc(a: ^app.App) {
 			if r.fresh_best {
 				ui.text("Your best so far on this level.", "mt-1 text-lg font-bold text-here")
 			}
+			if p.after != "" {
+				ui.text(p.after, "mt-2 text-lg font-bold leading-snug text-hedge")
+			}
 			ui.text(p.advice, "mt-3 text-xl font-bold leading-snug text-hedge")
 			if len(p.lines) > 0 && r.level.kind != .Match && r.level.kind != .Hold {
 				if ui.div("mt-6 flex flex-col") {
@@ -549,7 +574,7 @@ report_screen :: proc(a: ^app.App) {
 						return
 					}
 				} else {
-					passed := p.share >= PASS && !p.silent
+					passed := session_passed(r)
 					again := r.level.kind == .Tell || r.level.kind == .Mix ? "Try it again" : "Sing it again"
 					if ui.button(passed ? "Next level" : again, MAIN + " max-lg:px-3.5 max-lg:text-[15px]") {
 						if passed {
@@ -605,11 +630,21 @@ report_screen :: proc(a: ^app.App) {
 					}
 				}
 				ui.el("flex-1")
-				if ui.button("Hear the melody", QUIET + " max-lg:px-2.5 max-lg:text-[15px]") {
-					report_play(s, q, false)
+				narrow := a.ctx.viewport.x < 1024
+				HEAR :: QUIET + " max-lg:px-3 max-lg:text-[15px]"
+				if narrow {
+					ui.text("Hear", "text-[15px] font-bold text-hedge")
 				}
-				if len(q.take) > 0 && ui.button("Hear yourself", QUIET + " max-lg:px-2.5 max-lg:text-[15px]") {
-					report_play(s, q, true)
+				if ui.button(narrow ? "melody" : "Hear the melody", HEAR) {
+					report_play(s, q, .Melody)
+				}
+				if len(q.take) > 0 {
+					if ui.button(narrow ? "yourself" : "Hear yourself", HEAR) {
+						report_play(s, q, .Yourself)
+					}
+					if ui.button(narrow ? "both" : "Hear both", HEAR) {
+						report_play(s, q, .Both)
+					}
 				}
 			}
 		}
@@ -849,8 +884,10 @@ keys_sheet :: proc() {
 		{"R", "Start the round again. In a song: record a take"},
 		{"H", "Review: hear the melody"},
 		{"Y", "Review: hear yourself"},
+		{"B", "Review: hear both together"},
 		{"1 to 9", "Name a note"},
 		{"Backspace", "Take back a name"},
+		{"N", "Move on, after three misses in a round"},
 		{"L", "Song: stay on this phrase"},
 		{"G", "Song: original singer off, quiet, full"},
 		{"[  ]", "Song: slower, faster"},

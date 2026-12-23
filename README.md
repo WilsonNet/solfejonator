@@ -7,8 +7,11 @@ macOS written in [Odin](https://odin-lang.org) with vinland-ui.
 
 - **Levels.** Ten steps and 50 levels, from one easy note to all twelve. Listen, hear it inside,
   sing, and name what you hear.
+- **Mistakes come back.** A missed note is practised alone until it is right, then the melody starts
+  over, until you get all of it in one go.
 - **Ears first.** Nothing about your pitch shows while you sing. The review comes after the level:
-  every note where you put it, the line of your voice, and both to listen to.
+  every note where you put it, the line of your voice, and both to listen to,
+  alone or together.
 - **Songs.** Give it a recording. It takes the singer out, writes the melody as syllables and lets
   you step in, with speed, pitch and phrase loops.
 - **Your names.** Movable or fixed do, Sol or So, Ti or Si, La- or Do-based minor, numbers, letters.

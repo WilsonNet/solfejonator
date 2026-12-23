@@ -9,7 +9,7 @@ abstracts or summaries only.
 | Topic | Evidence | The app | Fit |
 |---|---|---|---|
 | Live pitch display while singing | Two recent studies favour it | None by default or as an option; a review afterwards | **Against** |
-| Knowledge of results | Learners without any do poorly | Review with every note, the voice drawn, playback of both | With |
+| Knowledge of results | Learners without any do poorly | After each take the missed note is named, with its direction; then a review with every note, the voice drawn, playback of both | With |
 | 50 cents as "in tune" | Common criterion in studies | Same | With |
 | Voice-like model sound | Easier to copy than pure tones | Offered, but the piano is the default | Partly |
 | Inner hearing before singing | Vivid imagery goes with accurate singing | A silent phase in every sung round | With, on correlational evidence |
@@ -39,7 +39,8 @@ There is something on the other side, and it is weaker:
 - In motor learning at large, a 2007 meta-analysis found that less frequent feedback helps late
   retention. A 2022 meta-analysis found no significant effect.
 
-None of these tests what the app does, which is full feedback after the task. So the honest
+None of these tests what the app does, which is feedback after each take and practice of the missed
+note. So the honest
 position is: **for learning to hit a pitch, a live display probably helps, at least at first.**
 Whether it helps the inner ear, which is the purpose here, has not been tested as far as we found.
 If the app gets a live display, it should be an option for step 1, *Your voice*, where the evidence
@@ -68,6 +69,12 @@ expect. That is taste, not evidence. The app's voice is synthesized, and no stud
 [sing more accurately](https://www.acsu.buffalo.edu/~pqp/pdfs/Pfordresher&Halpern_2013_PBR.pdf).
 That is a correlation. It does not show that a pause for imagining trains anything; it makes it a
 reasonable bet.
+
+**Correct, then repeat the whole.** A missed note is practised alone and then put back into its
+melody, until all of it is right once. This is a common way to practise and a design choice by the
+app's author; we have not looked for studies that compare it with going on and reviewing later. Its
+known risk is frustration, so a learner can move on after three misses. One right repetition is also
+not proof of learning, which is why notes missed on the first try come up more often afterwards.
 
 **Names, not words.** Melodies are sung [more accurately on syllables than on lyrics](https://pmc.ncbi.nlm.nih.gov/articles/PMC3799299).
 Songs open in names.

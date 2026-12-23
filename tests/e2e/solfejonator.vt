@@ -40,7 +40,107 @@ test "keys sheet opens and closes"
   key escape
   expect-no-text "Review: hear yourself"
 
+test "a missed note comes back alone, then the round starts over"
+  raw {"cmd":"level","id":"chroma-echo"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  expect-text "Your turn"
+  raw {"cmd":"sing","wrong":"2"}
+  wait 40
+  expect-text "Only this note now."
+  expect-text "Round 1 of 7"
+  screenshot correction
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing","wrong":"1"}
+  wait 40
+  expect-text "Listen, and once more."
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing"}
+  wait 40
+  expect-text "Now from the first note again."
+  expect-text "Round 1 of 7"
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing","wrong":"4"}
+  wait 40
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing"}
+  wait 40
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing"}
+  wait 40
+  expect-text "Round 2 of 7"
+  key escape
+
+test "after three misses the learner may move on"
+  raw {"cmd":"level","id":"drm-echo"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing","wrong":"1"}
+  wait 40
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing","wrong":"1"}
+  wait 40
+  expect-no-text "Move on"
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing","wrong":"1"}
+  wait 40
+  key n
+  wait 4
+  expect-text "Round 2 of 6"
+  key escape
+
+test "silence is no mistake, and a dead microphone pauses the level"
+  raw {"cmd":"level","id":"drm-echo"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing","silent":"yes"}
+  wait 40
+  expect-text "I did not hear you"
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing","silent":"yes"}
+  wait 40
+  expect-text "Check the microphone"
+  click "Go on"
+  wait 4
+  expect-text "Round 1 of 6"
+  key escape
+
 test "a sung level ends in a review, with nothing about pitch before it"
+  click "Options"
+  click "Only in the review"
   raw {"cmd":"level","id":"drm-echo"}
   wait 4
   expect-text "Listen"
@@ -87,6 +187,7 @@ test "a sung level ends in a review, with nothing about pitch before it"
   expect-text "Everything sat a little too low"
   expect-text "Hear the melody"
   expect-text "Hear yourself"
+  click "Hear both"
   key right
   expect-text "Round 2 of 6"
   key escape

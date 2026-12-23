@@ -329,7 +329,7 @@ One component, `chart`, draws every pitch picture.
 The result comes first as a headline, with the level or song name under it, then the advice, then a row for each note: dot, syllable, count in tune, and what happened in plain words, such as "steady", "a touch low" or "twice as Ti". The review never shows cents. Rows run from high to low, like the chart. On the chart, a full bird stands where the voice landed, a pale bird (30% plumage mixed into the ground) stands where the note belongs, and a 3px line in the wing colour at 55% shows the voice itself. A sung note within 25 cents has no pale bird. A key under the chart names the drawings: "where it belongs", "where you sang", "your voice"; a naming exercise says "your answer" and has no voice line.
 
 ### Take
-The phase words, large at the bottom left, say what to do. During "Your turn" a small dot beside them is hollow while waiting and filled when the microphone hears a voice. That dot is the only reaction to the learner's voice.
+The phase words, large at the bottom left, say what to do. During "Your turn" a small dot beside them is hollow while waiting and filled when the microphone hears a voice. That dot is the only reaction while the learner sings. After a take with a missed note, a dark tag beside the round ("Only Fa") and one sentence beside the phase word say what comes back; the chart then holds that one bird.
 
 ## Do's and Don'ts
 

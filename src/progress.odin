@@ -32,6 +32,7 @@ Settings :: struct {
 	microphone:    string,
 	voice_note:    f32, // comfortable note (MIDI), 0 = not found yet
 	mic_lag_ms:    f32,
+	review_only:   bool, // do not stop for mistakes, show them in the review
 	library_dirs:  [dynamic]string,
 }
 
@@ -41,6 +42,7 @@ Level_Record :: struct {
 	last:  f32,
 	times: int,
 	day:   int, // days since 1970 of the last visit
+	cleared: bool, // every round was right in the end
 }
 
 Tone_Record :: struct {
@@ -152,10 +154,10 @@ progress_of :: proc(p: ^Progress, id: string) -> ^Level_Record {
 
 progress_done :: proc(p: ^Progress, id: string) -> bool {
 	r := progress_of(p, id)
-	return r != nil && r.best >= PASS
+	return r != nil && (r.cleared || r.best >= PASS)
 }
 
-progress_note :: proc(p: ^Progress, id: string, share: f32) {
+progress_note :: proc(p: ^Progress, id: string, share: f32, cleared := false) {
 	r := progress_of(p, id)
 	if r == nil {
 		append(&p.levels, Level_Record{id = strings.clone(id)})
@@ -164,6 +166,7 @@ progress_note :: proc(p: ^Progress, id: string, share: f32) {
 	r.last = share
 	r.best = max(r.best, share)
 	r.times += 1
+	r.cleared ||= cleared
 	r.day = today()
 }
 

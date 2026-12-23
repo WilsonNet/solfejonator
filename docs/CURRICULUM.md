@@ -57,7 +57,22 @@ and voice first, names second, reading later.
 
 *Listen*, then *Hear it inside*, then *Your turn*. The silence is there to be filled with the
 imagined sound. When it is the learner's turn, the screen shows what to sing and nothing about how
-it goes. The review comes after the last round.
+it goes.
+
+## A mistake is put right before going on
+
+Each take is listened to when it is over. If a note was missed:
+
+1. the first missed note comes back alone, after home, until it is right;
+2. the melody starts again from its first note;
+3. this repeats until every note is right in one go. Then comes the next round.
+
+So a learner who gets 1 right and misses 2 practises 2, then sings 1 2 3 4; if 4 slips, 4 is
+practised, and everything is sung once more. The app says which note it was and whether it was too
+high or too low. Naming rounds work the same way, without giving the answer away.
+
+After three misses in a round, *Move on* appears. Silence does not count as a mistake. *Options,
+Mistakes* turns corrections off. The review after the last round shows first tries.
 
 ## How patterns are made
 
@@ -72,7 +87,8 @@ Tunes are fixed. All are traditional or long out of copyright.
 
 ## Passing
 
-A level counts as done at 70 % of its notes within 50 cents. Nothing is locked: any level can be
+A level counts as done when every round was right in the end, or when 70 % of its notes were within
+50 cents on the first try. Nothing is locked: any level can be
 opened at any time.
 
 ## Room to grow
