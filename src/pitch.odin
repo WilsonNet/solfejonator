@@ -162,7 +162,7 @@ pitch_track :: proc(x: []f32, rate: int, allocator := context.allocator) -> Pitc
 		}
 		m := 0
 		for tau in TAU_MIN ..< TAU_MAX {
-			if d[tau] < 0.45 && d[tau] <= d[tau - 1] && d[tau] < d[tau + 1] {
+			if d[tau] < 0.6 && d[tau] <= d[tau - 1] && d[tau] < d[tau + 1] {
 				l, c, r := d[tau - 1], d[tau], d[tau + 1]
 				q := l - 2 * c + r
 				off := abs(q) > 1e-9 ? clamp(0.5 * (l - r) / q, -0.5, 0.5) : 0
@@ -193,7 +193,9 @@ pitch_track :: proc(x: []f32, rate: int, allocator := context.allocator) -> Pitc
 	}
 
 	// Viterbi: state CANDS = silence
-	SILENCE  :: f32(0.30)
+	// Chosen on separated voices of rock songs, against a neural tracker: stricter values lose
+	// breathy and rough singing, looser ones let wrong pitches in
+	SILENCE  :: f32(0.40)
 	SWITCH   :: f32(0.35)
 	PER_SEMI :: f32(0.055)
 	cost: [CANDS + 1]f32

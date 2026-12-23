@@ -211,3 +211,23 @@ legato_repeats_count_for_both_notes :: proc(t: ^testing.T) {
 	defer delete(g.notes)
 	testing.expect_value(t, g.in_tune, 4)
 }
+
+// Looks for the note first, as beginners do, then lands on it and stays
+@(test)
+finding_the_note_counts :: proc(t: ^testing.T) {
+	check :: proc(t: ^testing.T, name: string, sung: []Target, cents: []f32, want: Verdict) {
+		x := fake_voice(sung, cents, 44100, 3.6)
+		defer delete(x)
+		p := pitch_track(x, 44100)
+		defer pitch_track_destroy(&p)
+		g := grade_take(&p, {{0, 2, 48}}, 0.7)
+		defer grade_destroy(&g)
+		testing.expectf(t, g.notes[0].verdict == want, "%s: %v, %.0f cents", name, g.notes[0].verdict, g.notes[0].cents)
+	}
+	check(t, "low, then there", {{0.3, 1.5, 45}, {1.8, 1.0, 48}}, {}, .In_Tune)
+	check(t, "climbs in steps", {{0.2, 0.5, 44}, {0.7, 0.6, 46}, {1.3, 0.5, 47}, {1.8, 0.9, 48}}, {}, .In_Tune)
+	check(t, "there, sags at the end", {{0.2, 2.0, 48}, {2.2, 0.35, 46}}, {}, .In_Tune)
+	check(t, "there, then leaves for good", {{0.2, 0.9, 48}, {1.1, 1.6, 50}}, {}, .Other)
+	check(t, "steady and wrong", {{0.2, 2.2, 50}}, {}, .Other)
+	check(t, "steady and 65 low", {{0.2, 2.2, 48}}, {-65}, .Near)
+}

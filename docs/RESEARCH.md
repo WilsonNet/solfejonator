@@ -97,8 +97,10 @@ good spaced system would.
 ## What the app cannot claim
 
 - Nobody has tested whether Solfejonator teaches anything. There are no users and no trial.
-- Pitch detection is tested on synthesized voices with vibrato, scoops and errors, not on a corpus
-  of recorded singers.
+- Pitch detection is tested on synthesized voices with vibrato, scoops and errors. It was also
+  compared with a neural tracker on 45 seconds of seven separated rock vocals. On the two clearest it
+  agreed within 50 cents 93 to 94 % of the time; on rough or layered voices much less. It has not been
+  checked on recorded beginners.
 - A computer hears pitch. It does not hear tone, breath, tension or taste. A teacher or a choir does.
 - Transcribed songs contain mistakes. Harmonies, duets, rap and heavy ornament confuse the
   transcription, and the detected key can be wrong, which is why it can be corrected by ear.

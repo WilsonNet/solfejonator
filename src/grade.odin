@@ -120,6 +120,21 @@ grade_take :: proc(track: ^Pitch_Track, targets: []Target, slack: f32 = 0.35, an
 			append(&errs, s.cents)
 		}
 	}
+	if n == 1 && g.sung == 1 {
+		// One note: what counts is where the voice settled, not how it looked for it
+		if at, ok := settled(track); ok {
+			s := &g.notes[0]
+			g.octave = int(math.round((at.pitch - f32(targets[0].midi)) / 12)) * 12
+			s.midi = at.pitch - f32(g.octave)
+			s.cents = (s.midi - f32(targets[0].midi)) * 100
+			s.verdict = judge(s.cents)
+			g.in_tune = s.verdict == .In_Tune ? 1 : 0
+			clear(&errs)
+			if s.verdict != .Other {
+				append(&errs, s.cents)
+			}
+		}
+	}
 	// Two notes sung as one sound: the alignment gives it all to one of them. The other is judged
 	// on the part of the sound that fell in its time, so a legato repeat counts and a wrong note
 	// that ran into its neighbour is called wrong instead of missing.
@@ -265,6 +280,23 @@ comfortable_note :: proc(track: ^Pitch_Track) -> (midi: f32, ok: bool) {
 		return 0, false
 	}
 	return median(v[:]), true
+}
+
+// The last long stretch on one pitch. A short sag at the end is not where the voice settled.
+@(private = "file")
+settled :: proc(track: ^Pitch_Track) -> (at: Found, ok: bool) {
+	LEAST :: 0.4 // seconds
+	found := notes_in(track, context.temp_allocator)
+	longest: f32
+	for f in found {
+		longest = max(longest, f.t1 - f.t0)
+	}
+	#reverse for f in found {
+		if long := f.t1 - f.t0; long >= LEAST && long >= longest * 0.5 {
+			return f, true
+		}
+	}
+	return
 }
 
 // The notes a voice sang on its own, for singing freely: where it stayed, not where it slid
