@@ -1,0 +1,99 @@
+# Solfejonator: levels, reviews, options. `sing` and `free` feed a synthesized voice.
+app ../../build/solfejonator
+size 1280x800
+
+test "opens on the first level"
+  expect-text "Your voice"
+  expect-text "Your easy note"
+  expect-text "Start"
+  screenshot levels
+
+test "arrows walk the steps and levels"
+  key right
+  key right
+  expect-text "First steps: Do Re Mi"
+  key down
+  settle
+  screenshot step-three
+
+test "options change the names everywhere"
+  click "Options"
+  click "1 2 3"
+  click "Levels"
+  settle
+  screenshot numbers
+  click "Options"
+  click "Do Re Mi Ti"
+
+test "songs start with an invitation"
+  click "Songs"
+  expect-text "Sing the songs you love in syllables"
+  click "Add a song"
+  expect-text "Recording"
+  expect-text "Build the song"
+  screenshot add-song
+  key escape
+
+test "keys sheet opens and closes"
+  key F1
+  expect-text "Review: hear yourself"
+  key escape
+  expect-no-text "Review: hear yourself"
+
+test "a sung level ends in a review, with nothing about pitch before it"
+  raw {"cmd":"level","id":"drm-echo"}
+  wait 4
+  expect-text "Listen"
+  raw {"cmd":"skip"}
+  wait 4
+  expect-text "Hear it inside"
+  raw {"cmd":"skip"}
+  wait 4
+  expect-text "Your turn"
+  expect-no-text "cents"
+  raw {"cmd":"sing","cents":"-30","wrong":"2"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing","cents":"-30","wrong":"2"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing","cents":"-30","wrong":"2"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing","cents":"-30","wrong":"2"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing","cents":"-30","wrong":"2"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"skip"}
+  wait 4
+  raw {"cmd":"sing","cents":"-30","wrong":"2"}
+  wait 4
+  wait 60
+  expect-text "Everything sat a little too low"
+  expect-text "Hear the melody"
+  expect-text "Hear yourself"
+  key right
+  expect-text "Round 2 of 6"
+  key escape
+
+test "singing freely is read back in names"
+  click "Sing freely"
+  raw {"cmd":"free"}
+  wait 60
+  expect-text "Sing again"
+  expect-text "Hear yourself"

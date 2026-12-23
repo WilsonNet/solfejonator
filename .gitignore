@@ -1,0 +1,11 @@
+build/
+vui-test-results/
+*.o
+*.so
+.DS_Store
+__pycache__/
+*.solpak
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/config.local.json

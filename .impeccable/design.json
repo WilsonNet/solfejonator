@@ -1,0 +1,651 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T19:06:58Z",
+  "title": "Design System: Solfejonator",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Pale Leaf",
+        "canonical": "#e4f0d3",
+        "tonalRamp": [
+          "oklch(15% 0.014 126)",
+          "oklch(26% 0.024 126)",
+          "oklch(38% 0.034 126)",
+          "oklch(49% 0.040 126)",
+          "oklch(61% 0.040 126)",
+          "oklch(72% 0.032 126)",
+          "oklch(84% 0.020 126)",
+          "oklch(95% 0.010 126)"
+        ]
+      },
+      "leaf": {
+        "role": "neutral",
+        "displayName": "Leaf",
+        "canonical": "#d4e6bd",
+        "tonalRamp": [
+          "oklch(15% 0.020 127)",
+          "oklch(26% 0.035 127)",
+          "oklch(38% 0.049 127)",
+          "oklch(49% 0.058 127)",
+          "oklch(61% 0.058 127)",
+          "oklch(72% 0.046 127)",
+          "oklch(84% 0.029 127)",
+          "oklch(95% 0.014 127)"
+        ]
+      },
+      "seam": {
+        "role": "neutral",
+        "displayName": "Seam",
+        "canonical": "#bfd6a8",
+        "tonalRamp": [
+          "oklch(15% 0.023 129)",
+          "oklch(26% 0.040 129)",
+          "oklch(38% 0.057 129)",
+          "oklch(49% 0.067 129)",
+          "oklch(61% 0.067 129)",
+          "oklch(72% 0.053 129)",
+          "oklch(84% 0.033 129)",
+          "oklch(95% 0.017 129)"
+        ]
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "Track",
+        "canonical": "#9dba86",
+        "tonalRamp": [
+          "oklch(15% 0.027 132)",
+          "oklch(26% 0.047 132)",
+          "oklch(38% 0.067 132)",
+          "oklch(49% 0.079 132)",
+          "oklch(61% 0.079 132)",
+          "oklch(72% 0.063 132)",
+          "oklch(84% 0.039 132)",
+          "oklch(95% 0.020 132)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f8fcf0",
+        "tonalRamp": [
+          "oklch(15% 0.006 122)",
+          "oklch(26% 0.010 122)",
+          "oklch(38% 0.014 122)",
+          "oklch(49% 0.016 122)",
+          "oklch(61% 0.016 122)",
+          "oklch(72% 0.013 122)",
+          "oklch(84% 0.008 122)",
+          "oklch(95% 0.004 122)"
+        ]
+      },
+      "hedge": {
+        "role": "primary",
+        "displayName": "Hedge",
+        "canonical": "#1f4033",
+        "tonalRamp": [
+          "oklch(15% 0.016 166)",
+          "oklch(26% 0.027 166)",
+          "oklch(38% 0.039 166)",
+          "oklch(49% 0.046 166)",
+          "oklch(61% 0.046 166)",
+          "oklch(72% 0.036 166)",
+          "oklch(84% 0.023 166)",
+          "oklch(95% 0.011 166)"
+        ]
+      },
+      "hedge-soft": {
+        "role": "primary",
+        "displayName": "Soft Hedge",
+        "canonical": "#2d5545",
+        "tonalRamp": [
+          "oklch(15% 0.019 166)",
+          "oklch(26% 0.032 166)",
+          "oklch(38% 0.045 166)",
+          "oklch(49% 0.053 166)",
+          "oklch(61% 0.053 166)",
+          "oklch(72% 0.043 166)",
+          "oklch(84% 0.027 166)",
+          "oklch(95% 0.013 166)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Moss Ink",
+        "canonical": "#486353",
+        "tonalRamp": [
+          "oklch(15% 0.014 158)",
+          "oklch(26% 0.025 158)",
+          "oklch(38% 0.035 158)",
+          "oklch(49% 0.041 158)",
+          "oklch(61% 0.041 158)",
+          "oklch(72% 0.033 158)",
+          "oklch(84% 0.021 158)",
+          "oklch(95% 0.010 158)"
+        ]
+      },
+      "action": {
+        "role": "primary",
+        "displayName": "Goldfinch Yellow",
+        "canonical": "#f4c430",
+        "tonalRamp": [
+          "oklch(15% 0.056 89)",
+          "oklch(26% 0.096 89)",
+          "oklch(38% 0.136 89)",
+          "oklch(49% 0.160 89)",
+          "oklch(61% 0.160 89)",
+          "oklch(72% 0.128 89)",
+          "oklch(84% 0.080 89)",
+          "oklch(95% 0.040 89)"
+        ]
+      },
+      "action-hi": {
+        "role": "primary",
+        "displayName": "Bright Goldfinch",
+        "canonical": "#ffd65a",
+        "tonalRamp": [
+          "oklch(15% 0.051 91)",
+          "oklch(26% 0.088 91)",
+          "oklch(38% 0.125 91)",
+          "oklch(49% 0.147 91)",
+          "oklch(61% 0.147 91)",
+          "oklch(72% 0.117 91)",
+          "oklch(84% 0.073 91)",
+          "oklch(95% 0.037 91)"
+        ]
+      },
+      "here": {
+        "role": "secondary",
+        "displayName": "Kingfisher Blue",
+        "canonical": "#0b6c98",
+        "tonalRamp": [
+          "oklch(15% 0.037 236)",
+          "oklch(26% 0.063 236)",
+          "oklch(38% 0.090 236)",
+          "oklch(49% 0.106 236)",
+          "oklch(61% 0.106 236)",
+          "oklch(72% 0.084 236)",
+          "oklch(84% 0.053 236)",
+          "oklch(95% 0.026 236)"
+        ]
+      },
+      "brick": {
+        "role": "tertiary",
+        "displayName": "Brick",
+        "canonical": "#a5341a",
+        "tonalRamp": [
+          "oklch(15% 0.054 34)",
+          "oklch(26% 0.092 34)",
+          "oklch(38% 0.130 34)",
+          "oklch(49% 0.153 34)",
+          "oklch(61% 0.153 34)",
+          "oklch(72% 0.123 34)",
+          "oklch(84% 0.077 34)",
+          "oklch(95% 0.038 34)"
+        ]
+      },
+      "sun": {
+        "role": "tertiary",
+        "displayName": "Turn Sun",
+        "canonical": "#f1f8cc",
+        "tonalRamp": [
+          "oklch(15% 0.020 115)",
+          "oklch(26% 0.035 115)",
+          "oklch(38% 0.049 115)",
+          "oklch(49% 0.058 115)",
+          "oklch(61% 0.058 115)",
+          "oklch(72% 0.046 115)",
+          "oklch(84% 0.029 115)",
+          "oklch(95% 0.014 115)"
+        ]
+      },
+      "dusk": {
+        "role": "tertiary",
+        "displayName": "Dusk",
+        "canonical": "#d3e4ea",
+        "tonalRamp": [
+          "oklch(15% 0.007 221)",
+          "oklch(26% 0.012 221)",
+          "oklch(38% 0.017 221)",
+          "oklch(49% 0.020 221)",
+          "oklch(61% 0.020 221)",
+          "oklch(72% 0.016 221)",
+          "oklch(84% 0.010 221)",
+          "oklch(95% 0.005 221)"
+        ]
+      },
+      "twig": {
+        "role": "neutral",
+        "displayName": "Twig",
+        "canonical": "#6b4a2b",
+        "tonalRamp": [
+          "oklch(15% 0.022 63)",
+          "oklch(26% 0.038 63)",
+          "oklch(38% 0.054 63)",
+          "oklch(49% 0.064 63)",
+          "oklch(61% 0.064 63)",
+          "oklch(72% 0.051 63)",
+          "oklch(84% 0.032 63)",
+          "oklch(95% 0.016 63)"
+        ]
+      },
+      "robin-do": {
+        "role": "plumage",
+        "displayName": "Robin, Do",
+        "canonical": "#e8622a",
+        "tonalRamp": [
+          "oklch(15% 0.063 41)",
+          "oklch(26% 0.108 41)",
+          "oklch(38% 0.152 41)",
+          "oklch(49% 0.179 41)",
+          "oklch(61% 0.179 41)",
+          "oklch(72% 0.144 41)",
+          "oklch(84% 0.090 41)",
+          "oklch(95% 0.045 41)"
+        ]
+      },
+      "robin-do-wing": {
+        "role": "plumage",
+        "displayName": "Robin, Do wing",
+        "canonical": "#ad3f13",
+        "tonalRamp": [
+          "oklch(15% 0.054 39)",
+          "oklch(26% 0.092 39)",
+          "oklch(38% 0.130 39)",
+          "oklch(49% 0.153 39)",
+          "oklch(61% 0.153 39)",
+          "oklch(72% 0.123 39)",
+          "oklch(84% 0.077 39)",
+          "oklch(95% 0.038 39)"
+        ]
+      },
+      "wagtail-re": {
+        "role": "plumage",
+        "displayName": "Wagtail, Re",
+        "canonical": "#5d7180",
+        "tonalRamp": [
+          "oklch(15% 0.012 241)",
+          "oklch(26% 0.020 241)",
+          "oklch(38% 0.028 241)",
+          "oklch(49% 0.033 241)",
+          "oklch(61% 0.033 241)",
+          "oklch(72% 0.027 241)",
+          "oklch(84% 0.017 241)",
+          "oklch(95% 0.008 241)"
+        ]
+      },
+      "wagtail-re-wing": {
+        "role": "plumage",
+        "displayName": "Wagtail, Re wing",
+        "canonical": "#3b4b57",
+        "tonalRamp": [
+          "oklch(15% 0.010 241)",
+          "oklch(26% 0.017 241)",
+          "oklch(38% 0.024 241)",
+          "oklch(49% 0.029 241)",
+          "oklch(61% 0.029 241)",
+          "oklch(72% 0.023 241)",
+          "oklch(84% 0.014 241)",
+          "oklch(95% 0.007 241)"
+        ]
+      },
+      "goldfinch-mi": {
+        "role": "plumage",
+        "displayName": "Goldfinch, Mi",
+        "canonical": "#f0b90b",
+        "tonalRamp": [
+          "oklch(15% 0.058 87)",
+          "oklch(26% 0.099 87)",
+          "oklch(38% 0.140 87)",
+          "oklch(49% 0.165 87)",
+          "oklch(61% 0.165 87)",
+          "oklch(72% 0.132 87)",
+          "oklch(84% 0.082 87)",
+          "oklch(95% 0.041 87)"
+        ]
+      },
+      "goldfinch-mi-wing": {
+        "role": "plumage",
+        "displayName": "Goldfinch, Mi wing",
+        "canonical": "#b3830a",
+        "tonalRamp": [
+          "oklch(15% 0.045 82)",
+          "oklch(26% 0.078 82)",
+          "oklch(38% 0.110 82)",
+          "oklch(49% 0.130 82)",
+          "oklch(61% 0.130 82)",
+          "oklch(72% 0.104 82)",
+          "oklch(84% 0.065 82)",
+          "oklch(95% 0.032 82)"
+        ]
+      },
+      "greenfinch-fa": {
+        "role": "plumage",
+        "displayName": "Greenfinch, Fa",
+        "canonical": "#6d9a1f",
+        "tonalRamp": [
+          "oklch(15% 0.054 128)",
+          "oklch(26% 0.092 128)",
+          "oklch(38% 0.131 128)",
+          "oklch(49% 0.154 128)",
+          "oklch(61% 0.154 128)",
+          "oklch(72% 0.123 128)",
+          "oklch(84% 0.077 128)",
+          "oklch(95% 0.038 128)"
+        ]
+      },
+      "greenfinch-fa-wing": {
+        "role": "plumage",
+        "displayName": "Greenfinch, Fa wing",
+        "canonical": "#466810",
+        "tonalRamp": [
+          "oklch(15% 0.041 129)",
+          "oklch(26% 0.071 129)",
+          "oklch(38% 0.100 129)",
+          "oklch(49% 0.118 129)",
+          "oklch(61% 0.118 129)",
+          "oklch(72% 0.094 129)",
+          "oklch(84% 0.059 129)",
+          "oklch(95% 0.030 129)"
+        ]
+      },
+      "kingfisher-sol": {
+        "role": "plumage",
+        "displayName": "Kingfisher, Sol",
+        "canonical": "#0b77a8",
+        "tonalRamp": [
+          "oklch(15% 0.040 237)",
+          "oklch(26% 0.069 237)",
+          "oklch(38% 0.097 237)",
+          "oklch(49% 0.114 237)",
+          "oklch(61% 0.114 237)",
+          "oklch(72% 0.092 237)",
+          "oklch(84% 0.057 237)",
+          "oklch(95% 0.029 237)"
+        ]
+      },
+      "kingfisher-sol-wing": {
+        "role": "plumage",
+        "displayName": "Kingfisher, Sol wing",
+        "canonical": "#07506f",
+        "tonalRamp": [
+          "oklch(15% 0.029 234)",
+          "oklch(26% 0.049 234)",
+          "oklch(38% 0.070 234)",
+          "oklch(49% 0.082 234)",
+          "oklch(61% 0.082 234)",
+          "oklch(72% 0.066 234)",
+          "oklch(84% 0.041 234)",
+          "oklch(95% 0.021 234)"
+        ]
+      },
+      "starling-la": {
+        "role": "plumage",
+        "displayName": "Starling, La",
+        "canonical": "#7450a8",
+        "tonalRamp": [
+          "oklch(15% 0.048 301)",
+          "oklch(26% 0.082 301)",
+          "oklch(38% 0.117 301)",
+          "oklch(49% 0.137 301)",
+          "oklch(61% 0.137 301)",
+          "oklch(72% 0.110 301)",
+          "oklch(84% 0.069 301)",
+          "oklch(95% 0.034 301)"
+        ]
+      },
+      "starling-la-wing": {
+        "role": "plumage",
+        "displayName": "Starling, La wing",
+        "canonical": "#4d3178",
+        "tonalRamp": [
+          "oklch(15% 0.041 299)",
+          "oklch(26% 0.070 299)",
+          "oklch(38% 0.100 299)",
+          "oklch(49% 0.117 299)",
+          "oklch(61% 0.117 299)",
+          "oklch(72% 0.094 299)",
+          "oklch(84% 0.059 299)",
+          "oklch(95% 0.029 299)"
+        ]
+      },
+      "rosefinch-ti": {
+        "role": "plumage",
+        "displayName": "Rosefinch, Ti",
+        "canonical": "#d1497c",
+        "tonalRamp": [
+          "oklch(15% 0.062 1)",
+          "oklch(26% 0.106 1)",
+          "oklch(38% 0.150 1)",
+          "oklch(49% 0.176 1)",
+          "oklch(61% 0.176 1)",
+          "oklch(72% 0.141 1)",
+          "oklch(84% 0.088 1)",
+          "oklch(95% 0.044 1)"
+        ]
+      },
+      "rosefinch-ti-wing": {
+        "role": "plumage",
+        "displayName": "Rosefinch, Ti wing",
+        "canonical": "#962a53",
+        "tonalRamp": [
+          "oklch(15% 0.051 2)",
+          "oklch(26% 0.088 2)",
+          "oklch(38% 0.125 2)",
+          "oklch(49% 0.147 2)",
+          "oklch(61% 0.147 2)",
+          "oklch(72% 0.117 2)",
+          "oklch(84% 0.073 2)",
+          "oklch(95% 0.037 2)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "phase": {
+        "displayName": "Phase",
+        "purpose": "What to do now during a take."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The title of a main screen."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The level or song name at the top of a take."
+      },
+      "row-title": {
+        "displayName": "Row title",
+        "purpose": "Levels and songs in a list."
+      },
+      "body-lg": {
+        "displayName": "Body large",
+        "purpose": "Introductions under a headline."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Hints and explanations."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, options and counts."
+      },
+      "label-strong": {
+        "displayName": "Strong label",
+        "purpose": "The main action and stepper values."
+      }
+    },
+    "shadows": [
+      {
+        "name": "notice",
+        "value": "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1)",
+        "purpose": "The message that floats at the bottom of the window."
+      }
+    ],
+    "motion": [
+      {
+        "name": "toggle",
+        "value": "150ms ease-out",
+        "purpose": "The toggle thumb; its track colour also changes in 150ms."
+      },
+      {
+        "name": "build-spinner",
+        "value": "continuous rotation",
+        "purpose": "The running step of a song build. Still when Keep things still is on."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Main Button",
+      "kind": "button",
+      "description": "The next step on a screen.",
+      "html": "<button class=\"ds-main\">Start</button>",
+      "css": ".ds-main{font-family:'Nunito Sans',sans-serif;background:#f4c430;color:#1f4033;border:0;border-radius:8px;padding:10px 20px;font-size:16px;line-height:24px;font-weight:800;cursor:pointer;}.ds-main:hover{background:#ffd65a}.ds-main:active{background:#f4c430}.ds-main:disabled{opacity:.5}.ds-main:focus-visible{outline:3px solid #1f4033;outline-offset:2px}",
+      "refersTo": "button-main"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "description": "Every other action.",
+      "html": "<button class=\"ds-quiet\">Hear the melody</button>",
+      "css": ".ds-quiet{font-family:'Nunito Sans',sans-serif;background:#d4e6bd;color:#1f4033;border:0;border-radius:8px;padding:10px 16px;font-size:16px;line-height:24px;font-weight:700;cursor:pointer}.ds-quiet:hover{background:#bfd6a8}.ds-quiet:active{background:#d4e6bd}.ds-quiet:disabled{opacity:.5}.ds-quiet:focus-visible{outline:3px solid #1f4033;outline-offset:2px}",
+      "refersTo": "button-quiet"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "description": "Text input with its label above.",
+      "html": "<label class=\"ds-field-label\">Title<input class=\"ds-field\" placeholder=\"Used to find the words\"></label>",
+      "css": ".ds-field-label{font-family:'Nunito Sans',sans-serif;display:flex;flex-direction:column;gap:6px;color:#1f4033;font-size:18px;font-weight:800}.ds-field{font-family:'Nunito Sans',sans-serif;background:#f8fcf0;color:#1f4033;border:2px solid #bfd6a8;border-radius:8px;padding:10px 12px;font-size:16px;line-height:24px;font-weight:500}.ds-field::placeholder{color:#486353;opacity:1}.ds-field:focus-visible{border-color:#0b6c98;outline:none}",
+      "refersTo": "field"
+    },
+    {
+      "name": "Choice",
+      "kind": "custom",
+      "description": "One option out of a few.",
+      "html": "<div class=\"ds-choice\"><button class=\"ds-option\" aria-pressed=\"true\">Names</button><button class=\"ds-option\" aria-pressed=\"false\">Words</button><button class=\"ds-option\" aria-pressed=\"false\">Both</button></div>",
+      "css": ".ds-choice{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:8px;background:#d4e6bd}.ds-option{font-family:'Nunito Sans',sans-serif;background:transparent;color:#1f4033;border:0;border-radius:6px;padding:6px 12px;font-size:16px;line-height:24px;font-weight:700;cursor:pointer}.ds-option:hover{background:#bfd6a8}.ds-option[aria-pressed=true]{background:#1f4033;color:#f8fcf0}.ds-option:focus-visible{outline:3px solid #1f4033;outline-offset:2px}",
+      "refersTo": "choice"
+    },
+    {
+      "name": "Stepper",
+      "kind": "custom",
+      "description": "A value moved by small steps.",
+      "html": "<div class=\"ds-stepper\"><span class=\"ds-step-label\">Speed</span><button class=\"ds-step\" aria-label=\"Slower\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/></svg></button><span class=\"ds-step-value\">100%</span><button class=\"ds-step\" aria-label=\"Faster\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 12h14M12 5v14\"/></svg></button></div>",
+      "css": ".ds-stepper{font-family:'Nunito Sans',sans-serif;display:inline-flex;align-items:center;gap:4px;color:#1f4033;font-size:16px}.ds-step-label{margin-right:4px;color:#486353;font-weight:700}.ds-step-value{min-width:64px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}.ds-step{display:flex;background:#d4e6bd;color:#1f4033;border:0;border-radius:6px;padding:8px;cursor:pointer}.ds-step:hover,.ds-step:active{background:#bfd6a8}.ds-step:focus-visible{outline:3px solid #1f4033;outline-offset:2px}",
+      "refersTo": "stepper-button"
+    },
+    {
+      "name": "Rail",
+      "kind": "nav",
+      "description": "The four sections; the current one is yellow.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-item\" href=\"#\" aria-current=\"page\">Levels</a><a class=\"ds-rail-item\" href=\"#\">Songs</a><a class=\"ds-rail-item\" href=\"#\">Sing freely</a><a class=\"ds-rail-item\" href=\"#\">Options</a></nav>",
+      "css": ".ds-rail{font-family:'Nunito Sans',sans-serif;display:flex;flex-direction:column;gap:4px;box-sizing:border-box;width:220px;padding:28px 20px;background:#1f4033}.ds-rail-item{color:#f8fcf0;text-decoration:none;border-radius:8px;padding:10px 12px;font-size:18px;line-height:1.25;font-weight:700}.ds-rail-item:hover,.ds-rail-item:active{background:#2d5545}.ds-rail-item[aria-current]{background:#f4c430;color:#1f4033;font-weight:800}.ds-rail-item:focus-visible{outline:3px solid #f8fcf0;outline-offset:2px}",
+      "refersTo": "rail"
+    },
+    {
+      "name": "Level List",
+      "kind": "custom",
+      "description": "Open rows; the selected one fills blue and shows its button.",
+      "html": "<div class=\"ds-list\"><div class=\"ds-row ds-row-on\" tabindex=\"0\"><span class=\"ds-row-title\">Match one note</span><button class=\"ds-row-start\">Start</button></div><div class=\"ds-row\" tabindex=\"0\"><span class=\"ds-row-title\">Hold it steady</span><span class=\"ds-row-time\">1 min</span></div></div>",
+      "css": ".ds-list{font-family:'Nunito Sans',sans-serif;width:420px;max-width:100%}.ds-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;color:#1f4033;cursor:pointer}.ds-row:hover,.ds-row:active{background:#d4e6bd}.ds-row-title{flex:1;font-size:21px;line-height:1.25;font-weight:800}.ds-row-time{color:#486353;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}.ds-row-on,.ds-row-on:hover,.ds-row-on:active{background:#0b6c98;color:#f8fcf0;padding:16px;margin:4px 0}.ds-row-start{font-family:'Nunito Sans',sans-serif;background:#f4c430;color:#1f4033;border:0;border-radius:8px;padding:10px 20px;font-size:16px;line-height:24px;font-weight:800;cursor:pointer;margin:-4px 0}.ds-row-start:hover{background:#ffd65a}.ds-row:focus-visible{outline:3px solid #1f4033;outline-offset:2px}.ds-row-start:focus-visible{outline:3px solid #f8fcf0;outline-offset:2px}",
+      "refersTo": "list-row"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "description": "A toggle with its label; the label can be pressed too.",
+      "html": "<label class=\"ds-switch\"><input class=\"ds-switch-input\" type=\"checkbox\" checked><span class=\"ds-track\"><span class=\"ds-thumb\"></span></span>Stay on it</label>",
+      "css": ".ds-switch{font-family:'Nunito Sans',sans-serif;position:relative;display:inline-flex;align-items:center;gap:10px;color:#1f4033;font-size:16px;font-weight:700;cursor:pointer}.ds-switch-input{position:absolute;opacity:0;width:44px;height:24px;margin:0}.ds-track{box-sizing:border-box;width:44px;height:24px;padding:2px;border-radius:9999px;background:#9dba86;transition:background .15s}.ds-thumb{display:block;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s ease-out}.ds-switch-input:checked+.ds-track{background:#1f4033}.ds-switch-input:checked+.ds-track .ds-thumb{transform:translateX(20px)}.ds-switch-input:focus-visible+.ds-track{outline:2px solid #1f4033;outline-offset:2px}"
+    },
+    {
+      "name": "Review Row",
+      "kind": "custom",
+      "description": "One note of a take: dot, syllable, count and what happened, in words.",
+      "html": "<div class=\"ds-review\"><span class=\"ds-dot\"></span><b class=\"ds-review-name\">La</b><span class=\"ds-review-count\">1 of 3</span><span class=\"ds-review-what\">twice as Ti</span></div>",
+      "css": ".ds-review{font-family:'Nunito Sans',sans-serif;display:flex;align-items:center;gap:12px;width:368px;max-width:100%;padding:8px 0;border-bottom:2px solid #bfd6a8;color:#1f4033;font-size:18px}.ds-dot{flex:none;width:14px;height:14px;border-radius:50%;background:#7450a8}.ds-review-name{width:80px;font-weight:900}.ds-review-count{width:76px;font-weight:700;font-variant-numeric:tabular-nums}.ds-review-what{color:#486353;font-size:16px;line-height:1.25;font-weight:700}",
+      "refersTo": "review-row"
+    },
+    {
+      "name": "Bird Chart",
+      "kind": "custom",
+      "description": "Pitch as birds on wires; the thick wire is home. A still approximation of the drawing in src/birds.odin.",
+      "html": "<svg class=\"ds-chart\" viewBox=\"0 0 420 240\" fill=\"none\" role=\"img\" aria-label=\"Do, Mi and Sol as birds on wires\"><path d=\"M0 206Q210 214 420 206\" stroke=\"#1f4033\" stroke-opacity=\".42\" stroke-width=\"1.6\"/><path d=\"M0 190Q210 198 420 190\" stroke=\"#1f4033\" stroke-width=\"3.5\"/><path d=\"M0 158Q210 166 420 158\" stroke=\"#1f4033\" stroke-opacity=\".42\" stroke-width=\"1.6\"/><path d=\"M0 126Q210 134 420 126\" stroke=\"#1f4033\" stroke-opacity=\".42\" stroke-width=\"1.6\"/><path d=\"M0 110Q210 118 420 110\" stroke=\"#1f4033\" stroke-opacity=\".42\" stroke-width=\"1.6\"/><path d=\"M0 78Q210 86 420 78\" stroke=\"#1f4033\" stroke-opacity=\".42\" stroke-width=\"1.6\"/><path d=\"M86.4 178.9L86.4 192.7\" stroke=\"#1f4033\" stroke-width=\"2.7\" stroke-linecap=\"round\"/><path d=\"M94.8 178.9L94.8 192.7\" stroke=\"#1f4033\" stroke-width=\"2.7\" stroke-linecap=\"round\"/><path d=\"M75.0 163.3L41.4 174.1L45.0 182.5L78.0 180.7Z\" fill=\"#ad3f13\"/><path d=\"M77.4 169.3L100.2 163.9\" stroke=\"#e8622a\" stroke-width=\"33.6\" stroke-linecap=\"round\"/><path d=\"M99.0 163.3L108.6 148.3\" stroke=\"#e8622a\" stroke-width=\"25.8\" stroke-linecap=\"round\"/><circle cx=\"109.8\" cy=\"147.1\" r=\"14.7\" fill=\"#e8622a\"/><path d=\"M93.6 172.9L105.6 165.1\" stroke=\"#fff\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-opacity=\".28\"/><circle cx=\"91.8\" cy=\"163.3\" r=\"8.1\" fill=\"#ad3f13\"/><path d=\"M64.2 174.7L92.7 171.3L86.8 156.9Z\" fill=\"#ad3f13\"/><path d=\"M121.8 141.1L138.0 148.3L121.2 152.5Z\" fill=\"#3a2a14\"/><circle cx=\"113.4\" cy=\"144.1\" r=\"4.5\" fill=\"#f8fcf0\"/><circle cx=\"114.0\" cy=\"144.1\" r=\"2.7\" fill=\"#14231c\"/><rect x=\"70\" y=\"209\" width=\"40\" height=\"25\" rx=\"5\" fill=\"#e4f0d3\" fill-opacity=\".82\"/><text x=\"90\" y=\"229\" text-anchor=\"middle\" class=\"ds-name\">Do</text><path d=\"M206.4 116.2L206.4 130.0\" stroke=\"#1f4033\" stroke-width=\"2.7\" stroke-linecap=\"round\"/><path d=\"M214.8 116.2L214.8 130.0\" stroke=\"#1f4033\" stroke-width=\"2.7\" stroke-linecap=\"round\"/><path d=\"M195.0 100.6L161.4 111.4L165.0 119.8L198.0 118.0Z\" fill=\"#b3830a\"/><path d=\"M197.4 106.6L220.2 101.2\" stroke=\"#f0b90b\" stroke-width=\"33.6\" stroke-linecap=\"round\"/><path d=\"M219.0 100.6L228.6 85.6\" stroke=\"#f0b90b\" stroke-width=\"25.8\" stroke-linecap=\"round\"/><circle cx=\"229.8\" cy=\"84.4\" r=\"14.7\" fill=\"#f0b90b\"/><path d=\"M213.6 110.2L225.6 102.4\" stroke=\"#fff\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-opacity=\".28\"/><circle cx=\"211.8\" cy=\"100.6\" r=\"8.1\" fill=\"#b3830a\"/><path d=\"M184.2 112.0L212.7 108.6L206.8 94.2Z\" fill=\"#b3830a\"/><path d=\"M241.8 78.4L258.0 85.6L241.2 89.8Z\" fill=\"#3a2a14\"/><circle cx=\"233.4\" cy=\"81.4\" r=\"4.5\" fill=\"#f8fcf0\"/><circle cx=\"234.0\" cy=\"81.4\" r=\"2.7\" fill=\"#14231c\"/><rect x=\"190\" y=\"146\" width=\"40\" height=\"25\" rx=\"5\" fill=\"#e4f0d3\" fill-opacity=\".82\"/><text x=\"210\" y=\"166\" text-anchor=\"middle\" class=\"ds-name\">Mi</text><path d=\"M326.4 66.9L326.4 80.7\" stroke=\"#1f4033\" stroke-width=\"2.7\" stroke-linecap=\"round\"/><path d=\"M334.8 66.9L334.8 80.7\" stroke=\"#1f4033\" stroke-width=\"2.7\" stroke-linecap=\"round\"/><path d=\"M315.0 51.3L281.4 62.1L285.0 70.5L318.0 68.7Z\" fill=\"#07506f\"/><path d=\"M317.4 57.3L340.2 51.9\" stroke=\"#0b77a8\" stroke-width=\"33.6\" stroke-linecap=\"round\"/><path d=\"M339.0 51.3L348.6 36.3\" stroke=\"#0b77a8\" stroke-width=\"25.8\" stroke-linecap=\"round\"/><circle cx=\"349.8\" cy=\"35.1\" r=\"14.7\" fill=\"#0b77a8\"/><path d=\"M333.6 60.9L345.6 53.1\" stroke=\"#fff\" stroke-width=\"12.6\" stroke-linecap=\"round\" stroke-opacity=\".28\"/><circle cx=\"331.8\" cy=\"51.3\" r=\"8.1\" fill=\"#07506f\"/><path d=\"M304.2 62.7L332.7 59.3L326.8 44.9Z\" fill=\"#07506f\"/><path d=\"M361.8 29.1L378.0 36.3L361.2 40.5Z\" fill=\"#3a2a14\"/><circle cx=\"353.4\" cy=\"32.1\" r=\"4.5\" fill=\"#f8fcf0\"/><circle cx=\"354.0\" cy=\"32.1\" r=\"2.7\" fill=\"#14231c\"/><rect x=\"310\" y=\"97\" width=\"40\" height=\"25\" rx=\"5\" fill=\"#e4f0d3\" fill-opacity=\".82\"/><text x=\"330\" y=\"117\" text-anchor=\"middle\" class=\"ds-name\">Sol</text></svg>",
+      "css": ".ds-chart{display:block;width:420px;max-width:100%;background:#e4f0d3}.ds-name{font-family:'Nunito Sans',sans-serif;font-size:24px;font-weight:900;fill:#1f4033}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Birds on the Wire",
+    "overview": "You learn to sing the way birds do, by ear. Every note is a bird on a sagging wire: a higher bird is a higher note, the wires are the scale, and the thick wire is home. The same picture carries a single note, a two-octave ladder, a phrase of a song and the review of a take, so a learner reads one drawing everywhere.\n\nThe world is a pale leaf morning with a dark hedge along one side. Surfaces are flat and quiet; the birds bring the colour. Type is one heavy, friendly sans, set large, in plain short sentences. The mood is light and patient: a drifted note is shown where it landed, next to a pale bird where it should have been, and never as an error.\n\nIt refuses the piano roll with a live pitch needle. While the learner sings, the screen says that the microphone hears something, and nothing about whether the pitch is right.\n\nThis is a native desktop app in Odin with vinland-ui. Styles are Tailwind-like class strings; there is no HTML or CSS. Tokens live in `src/theme.odin`, the chart in `src/birds.odin`, shared classes and components in `src/ui.odin` and `src/ui_songs.odin`.",
+    "keyCharacteristics": [
+      "Pale leaf ground, one theme, light only.",
+      "Notes as flat birds, seven plumages, one per scale step.",
+      "Height always means semitones.",
+      "Goldfinch yellow for the action to take.",
+      "One type family, weights 500 to 900.",
+      "Flat surfaces, soft corners, two-pixel dividers.",
+      "The whole window changes ground colour when it is the learner's turn."
+    ],
+    "rules": [
+      {
+        "name": "The Plumage Rule",
+        "body": "A bird colour means one scale step, the same on every screen. Never use it for status or decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Name and Place Rule",
+        "body": "Colour never identifies a note alone. In lists the dot sits beside the syllable; on the chart height tells the notes apart, with the syllable shown unless the learner has turned names off.",
+        "section": "colors"
+      },
+      {
+        "name": "The Whole Ground Rule",
+        "body": "A change of turn is shown by the ground of the whole window, not by a badge or a panel.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Numbers that change or line up (rounds, scores, times) use tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Rule",
+        "body": "Text is sentence case in plain words. No uppercase labels and no letterspaced text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Wires Fill Rule",
+        "body": "The chart takes all space the text and controls leave. It is never framed in a card.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Perch Rule",
+        "body": "Anything in the page is flat. Only a message floating over it casts a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the shared `chart` for anything that shows pitch, and keep height equal to semitones.",
+      "Do put the syllable beside every plumage dot.",
+      "Do pass the current ground to the chart (`sun` or `dusk`) so name patches and pale birds match it.",
+      "Do give the next step the yellow button (#f4c430) and its alternatives the leaf button (#d4e6bd).",
+      "Do use the hedge focus outline on light grounds and the paper one on hedge or blue.",
+      "Do turn the page by phrase when a melody is long.",
+      "Do keep 16px as the smallest interface text. The exceptions are the narrow rail (13px), review buttons below `lg` (15px) and lettering drawn in the chart and its key (12 to 15px)."
+    ],
+    "donts": [
+      "Don't show whether the pitch is right while the learner sings: no needle, trace, colour change or score until the take ends.",
+      "Don't use brick (#a5341a) or any warning colour for a sung note. The review says in words which way it went.",
+      "Don't use plumage colours for buttons, status or decoration.",
+      "Don't put the chart, list rows or settings inside cards.",
+      "Don't add shadows to anything in the page.",
+      "Don't add a second type family or a weight below 500.",
+      "Don't put muted text on the kingfisher row; use paper (#f8fcf0)."
+    ]
+  }
+}
